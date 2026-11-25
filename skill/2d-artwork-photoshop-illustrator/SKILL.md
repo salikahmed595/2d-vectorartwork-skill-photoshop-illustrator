@@ -1,7 +1,30 @@
 ---
 name: 2d-artwork-photoshop-illustrator
-description: Plans, draws, refines and quality-checks professional 2D artwork of ANY subject entirely inside Adobe Illustrator and Photoshop, the way a senior 2D illustrator with a decade of experience works - character art, animals and pets, portraits, anime / cel-shaded illustration, VTuber art, emotes, icons, mascots, backgrounds, posters, banners, game assets, comics, merch, PFPs/avatars (Discord, Twitch, Kick, YouTube). Covers the Adobe capability check (local Photoshop/Illustrator MCP + CLIs and the Adobe cloud connector), route choice (Photoshop painting, Illustrator vector, hybrid), a written blueprint, construction from reference, clean tapered line art, cel or painterly rendering, Photoshop lighting/glow/particles/grade, layered PSD + AI with one layer per part, quality gates and an honest output contract. Use whenever a result looks flat, cartoonish or "like a kid drew it". No AI image generation of any kind. Rig-ready VTuber art belongs to vtuber-master; animated pieces to motion-graphics-production.
+description: Plans, draws, refines and quality-checks professional 2D artwork of ANY subject entirely inside Adobe Illustrator and Photoshop, the way a senior 2D illustrator with a decade of experience works - character art, animals and pets, portraits, anime / cel-shaded illustration, VTuber art, emotes, icons, mascots, backgrounds, posters, banners, game assets, comics, merch, PFPs/avatars (Discord, Twitch, Kick, YouTube). Covers the Adobe capability check (local Photoshop/Illustrator MCP + CLIs and the Adobe cloud connector), route choice (Photoshop painting, Illustrator vector, hybrid), a written blueprint, construction from reference, clean tapered line art, cel or painterly rendering, Photoshop lighting/glow/particles/grade, layered PSD + AI with one layer per part, quality gates and an honest output contract. Use whenever a result looks flat, cartoonish or "like a kid drew it". AI image generation only for the approved concept reference of universal-artwork-production-agent; production is drawn natively. Rig-ready VTuber art belongs to vtuber-master; animated pieces to motion-graphics-production.
 ---
+
+## Orchestration (mandatory, user 2026-11-25) - read this first
+This skill is a style and technique module that runs INSIDE the master orchestration
+`universal-artwork-production-agent` (`skill/universal-artwork-production-agent/SKILL.md`). Load and follow that
+skill first on every job, without exception. It owns the flow: brief and style contract -> OpenAI concept
+(reference only) -> concept QA -> designer approval -> blank native Adobe document and asset registry -> the seven
+stages for every asset (Sketch, Line Art, Color Fill, Texture, Shadows & Highlights, Effects, Color Grading) with
+independent verification and targeted correction -> assembly and final QA -> designer final approval -> export.
+
+Where this skill disagrees with the orchestration, the orchestration wins. In particular:
+- The only AI image generation allowed is the OpenAI concept, used as a read-only reference in a separate viewer
+  after the designer approves it. Every production path and pixel is built natively in a blank Photoshop or
+  Illustrator document. Never place, embed, paste, trace, sample or paint over the concept, and never use
+  Generative Fill/Expand or any other generator in production.
+- If the brief forbids AI entirely, skip the concept stage and route the job to `hand-made` (human-only route).
+- Never claim the result is hand-drawn or AI-free; disclose AI assistance accurately.
+Use the rules below for style, technique and quality on top of that flow.
+
+Drawing apps per job: the designer picks **Photoshop + Illustrator (Adobe)** or **PhotoCraft + VectorCraft**. With
+the Craft pair, read "Photoshop" in this skill as PhotoCraft (painting, raster, the composition) and "Illustrator" as
+VectorCraft (vector construction), and use the tools, saving and folder rules in section 10a of the orchestration
+skill. The style, construction and quality rules here apply unchanged; only the app commands differ. Never use
+VectorCraft Image Trace or any tool that drives an app window in production.
 
 # 2D artwork in Photoshop + Illustrator - senior illustrator workflow
 
@@ -13,7 +36,7 @@ user's anime references (detailed fantasy scenes: clean line art, 2-3 step cel s
 glowing magic, particles, deep layered backgrounds).
 
 ## Non-negotiable rules
-1. **No-AI rule (user, 2026-11-20) - overrides anything else.** Everything is made by Claude inside Adobe
+1. **No-AI rule (user, 2026-11-20; narrowed by the orchestration 2026-11-25) - production only.** Exception (user, 2026-11-25): the OpenAI concept made in the concept stage of `universal-artwork-production-agent` may be generated and viewed as a read-only reference after the designer approves it. It never enters production. Everything else in this rule still applies to production. Everything is made by Claude inside Adobe
    Photoshop and Adobe Illustrator. Never use text-to-image or image-to-image generators (Stable
    Diffusion, ComfyUI, the local `imagegen` worker, hosted APIs, Adobe Firefly, Firefly Boards),
    Generative Fill/Expand, Neural Filters or AI upscalers. Never silently generate a finished image
@@ -185,11 +208,14 @@ python scripts/qc.py out/<name>_2000_clean.jpg
 - `examples/cat_anime_cel_spec.py` + `examples/cat_anime_render_lighting.jsx`: v5 anime cel cat mage (tapered line art, cel shading, eyes, cloak, rune circle, wisteria, paw + orb; verified 2026-11-21). Result: `examples/cat_v5_result.jpg`.
 
 ## Tool notes
-- Photoshop 25.12 / Illustrator 28.7 are driven by the `cli-anything-*` CLIs, which are more reliable
+- Photoshop 2023 (v24) / Illustrator 2022 (v26) are driven by the `cli-anything-*` CLIs, which are more reliable
   than MCP. Never run Adobe MCP calls in parallel.
 - PS `doc save` renames the open document. Save and export need `--overwrite`.
 - Illustrator `doc new` adds an empty `Layer 1`; delete it.
 - The cloud connector needs `adobe_mandatory_init` first. It cannot read local paths.
+- PhotoCraft 0.23.1 / VectorCraft 0.24.1 run headless through their own MCP servers (`mcp__photocraft__*`,
+  `mcp__vectorcraft__*`): paths are relative to the production folder, folders must exist before a save, and
+  a VectorCraft part reaches PhotoCraft as an exported SVG placed with `doc_place`. Details: orchestration 10a.
 
 ## Background blur (user rule, 2026-11-21)
 Do not blur drawn backgrounds as a depth shortcut unless the user asks. Build depth with value, size, overlap and detail level; keep scenery crisp and illustrated. Soft glow halos on light sources are fine. Full universal rules: `2d-vector-salik` (v3.0, 18-point audit).

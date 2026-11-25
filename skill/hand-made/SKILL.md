@@ -3,6 +3,11 @@ name: hand-made
 description: Reference-locked, 100% human-executed manual redrawing workflow for logos, emblems, illustrations and other artwork. Use when a client requires a visually identical hand-drawn recreation without generative AI in the artwork production process.
 ---
 
+## Orchestration (user 2026-11-25)
+This skill is the human-only route of the master orchestration `universal-artwork-production-agent`
+(`skill/universal-artwork-production-agent/SKILL.md`): when a brief forbids all AI involvement, the orchestration
+stops before concept generation and hands the job here. The rules below are unchanged.
+
 # HAND MADE — Human-Only Reference Redrawing Skill
 
 ## Absolute truth and operating boundary

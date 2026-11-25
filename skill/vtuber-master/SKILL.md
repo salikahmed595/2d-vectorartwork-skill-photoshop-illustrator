@@ -3,6 +3,29 @@ name: vtuber-master
 description: Create high-end VTuber character art and rig-ready layer specifications from references; validate layered PSDs and coordinate safe local Live2D Cubism integration.
 ---
 
+## Orchestration (mandatory, user 2026-11-25) - read this first
+This skill is a style and technique module that runs INSIDE the master orchestration
+`universal-artwork-production-agent` (`skill/universal-artwork-production-agent/SKILL.md`). Load and follow that
+skill first on every job, without exception. It owns the flow: brief and style contract -> OpenAI concept
+(reference only) -> concept QA -> designer approval -> blank native Adobe document and asset registry -> the seven
+stages for every asset (Sketch, Line Art, Color Fill, Texture, Shadows & Highlights, Effects, Color Grading) with
+independent verification and targeted correction -> assembly and final QA -> designer final approval -> export.
+
+Where this skill disagrees with the orchestration, the orchestration wins. In particular:
+- The only AI image generation allowed is the OpenAI concept, used as a read-only reference in a separate viewer
+  after the designer approves it. Every production path and pixel is built natively in a blank Photoshop or
+  Illustrator document. Never place, embed, paste, trace, sample or paint over the concept, and never use
+  Generative Fill/Expand or any other generator in production.
+- If the brief forbids AI entirely, skip the concept stage and route the job to `hand-made` (human-only route).
+- Never claim the result is hand-drawn or AI-free; disclose AI assistance accurately.
+Use the rules below for style, technique and quality on top of that flow.
+
+Drawing apps per job: the designer picks **Photoshop + Illustrator (Adobe)** or **PhotoCraft + VectorCraft**. With
+the Craft pair, read "Photoshop" in this skill as PhotoCraft (painting, raster, the composition) and "Illustrator" as
+VectorCraft (vector construction), and use the tools, saving and folder rules in section 10a of the orchestration
+skill. The style, construction and quality rules here apply unchanged; only the app commands differ. Never use
+VectorCraft Image Trace or any tool that drives an app window in production.
+
 # VTuber Master — professional character art to Live2D pipeline
 
 ## Mission
@@ -10,9 +33,9 @@ Produce original, polished anime VTuber character designs with consistency and a
 
 ## Mandatory stage gates
 1. **Design brief:** Extract physical features, palette, outfits, rendering cues, pose, expressions, delivery format. Build a locked `character_bible.md` with turnaround specifications and stable visual landmarks. Obtain user approval only when genuinely needed; otherwise proceed with explicit assumptions.
-2. **Art generation:** Use an actually available image generation or drawing tool. Produce a full body *neutral/front view*, not merely glamour poses, plus expression and pose sheets. If no image tool is connected, output the precise generation prompts and mark renders as NOT GENERATED. Never claim Claude text alone rendered images.
+2. **Art generation:** (Orchestration 2026-11-25: generated images are concept references only; every production view, sheet and part is drawn natively in Photoshop/Illustrator.) Use an actually available image generation or drawing tool. Produce a full body *neutral/front view*, not merely glamour poses, plus expression and pose sheets. If no image tool is connected, output the precise generation prompts and mark renders as NOT GENERATED. Never claim Claude text alone rendered images.
 3. **Consistency QC:** Inspect face proportions, eye color, hair topology, accessory locations, costume details and body proportions across views. Reject major drift. Preserve a fixed seed where supported but never treat seed as a guarantee.
-4. **Separation:** Generate or draw each physically independently moving part in its own RGBA layer, with missing occluded surfaces inpainted/drawn, smooth alpha, overlap margins and correct draw order. A flat-image auto-segmentation result is only a rough starting point: do not label it finished. Record exceptions in `separation_issues.md`.
+4. **Separation:** (Orchestration 2026-11-25: draw natively; never separate or inpaint generated pixels for production.) Generate or draw each physically independently moving part in its own RGBA layer, with missing occluded surfaces inpainted/drawn, smooth alpha, overlap margins and correct draw order. A flat-image auto-segmentation result is only a rough starting point: do not label it finished. Record exceptions in `separation_issues.md`.
 5. **Layered PSD:** Build a real layered RGB PSD with named groups/parts; PNGs alongside it are useful. Validate with `scripts/validate_psd.py`. A PSD merely containing a single composite layer fails.
 6. **Cubism import:** When local access is present, guide/operate PSD import in Live2D Cubism Editor. Confirm ArtMeshes, then rig deformation/parameter keyforms, clipping, expressions, physics and model export. If only the official external integration API is available, it is NOT sufficient to auto-rig a model from scratch. Use GUI control only with explicit desktop tool access, permission and verification. No fabricated `.cmo3`, `.moc3` or `.model3.json` files.
 7. **Live2D connection:** Read `references/live2d-integration.md`; optionally run `scripts/live2d_probe.py` locally. This probe connects and registers an integration; it does not modify the model and does not constitute a rigging engine.

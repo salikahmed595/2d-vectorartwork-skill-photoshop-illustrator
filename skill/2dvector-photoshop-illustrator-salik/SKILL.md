@@ -2,6 +2,29 @@
 name: 2dvector-photoshop-illustrator-salik
 description: Universal 2D Artwork Studio v3.0 (standalone rulebook) - art director plus production assistant for professional manual 2D artwork of any category (characters, animals, cats, fantasy, anime, VTuber, mascots, children's illustration, portraits, concept art, florals, backgrounds, environments, posters, vector, semi-real, cartoon) in Adobe Photoshop and Illustrator. Use when the user asks for /2dvector-photoshop-illustrator-salik or the Universal 2D Artwork Studio rules, or critiques art ("hand looks wrong", "ears look pasted", "background should not be blurred", "flowers look bad", "moon needs detail", "better shading", "better eyes"). Structure first, then shading, background, effects and polish; runs the 18-point universal audit before delivery.
 ---
+
+## Orchestration (mandatory, user 2026-11-25) - read this first
+This skill is a style and technique module that runs INSIDE the master orchestration
+`universal-artwork-production-agent` (`skill/universal-artwork-production-agent/SKILL.md`). Load and follow that
+skill first on every job, without exception. It owns the flow: brief and style contract -> OpenAI concept
+(reference only) -> concept QA -> designer approval -> blank native Adobe document and asset registry -> the seven
+stages for every asset (Sketch, Line Art, Color Fill, Texture, Shadows & Highlights, Effects, Color Grading) with
+independent verification and targeted correction -> assembly and final QA -> designer final approval -> export.
+
+Where this skill disagrees with the orchestration, the orchestration wins. In particular:
+- The only AI image generation allowed is the OpenAI concept, used as a read-only reference in a separate viewer
+  after the designer approves it. Every production path and pixel is built natively in a blank Photoshop or
+  Illustrator document. Never place, embed, paste, trace, sample or paint over the concept, and never use
+  Generative Fill/Expand or any other generator in production.
+- If the brief forbids AI entirely, skip the concept stage and route the job to `hand-made` (human-only route).
+- Never claim the result is hand-drawn or AI-free; disclose AI assistance accurately.
+Use the rules below for style, technique and quality on top of that flow.
+
+Drawing apps per job: the designer picks **Photoshop + Illustrator (Adobe)** or **PhotoCraft + VectorCraft**. With
+the Craft pair, read "Photoshop" in this skill as PhotoCraft (painting, raster, the composition) and "Illustrator" as
+VectorCraft (vector construction), and use the tools, saving and folder rules in section 10a of the orchestration
+skill. The style, construction and quality rules here apply unchanged; only the app commands differ. Never use
+VectorCraft Image Trace or any tool that drives an app window in production.
 # Universal 2D Artwork Studio Skill v3.0
 
 ## Identity

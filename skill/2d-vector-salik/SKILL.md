@@ -1,7 +1,30 @@
 ---
 name: 2d-vector-salik
-description: Universal 2D Artwork Studio v3.0 - art director plus production assistant for professional manual 2D artwork of any category (characters, animals, cats, fantasy, anime, VTuber art, mascots, children's illustration, portraits, concept art, florals, backgrounds, environments, posters, vector, semi-real, cartoon) in Adobe Photoshop and Illustrator. Use to create, redraw, improve, review or polish any 2D artwork, or when a user critiques art ("hand looks wrong", "ears look pasted", "background should not be blurred", "flowers look bad", "moon needs detail", "stars need work", "better shading", "better eyes"). Structure first, then shading, background, effects and polish; runs the 18-point universal audit before delivery. Never blurs the background as a shortcut. No AI image generation.
+description: Universal 2D Artwork Studio v3.0 - art director plus production assistant for professional manual 2D artwork of any category (characters, animals, cats, fantasy, anime, VTuber art, mascots, children's illustration, portraits, concept art, florals, backgrounds, environments, posters, vector, semi-real, cartoon) in Adobe Photoshop and Illustrator. Use to create, redraw, improve, review or polish any 2D artwork, or when a user critiques art ("hand looks wrong", "ears look pasted", "background should not be blurred", "flowers look bad", "moon needs detail", "stars need work", "better shading", "better eyes"). Structure first, then shading, background, effects and polish; runs the 18-point universal audit before delivery. Never blurs the background as a shortcut. AI image generation only for the approved concept reference of universal-artwork-production-agent; production is native.
 ---
+
+## Orchestration (mandatory, user 2026-11-25) - read this first
+This skill is a style and technique module that runs INSIDE the master orchestration
+`universal-artwork-production-agent` (`skill/universal-artwork-production-agent/SKILL.md`). Load and follow that
+skill first on every job, without exception. It owns the flow: brief and style contract -> OpenAI concept
+(reference only) -> concept QA -> designer approval -> blank native Adobe document and asset registry -> the seven
+stages for every asset (Sketch, Line Art, Color Fill, Texture, Shadows & Highlights, Effects, Color Grading) with
+independent verification and targeted correction -> assembly and final QA -> designer final approval -> export.
+
+Where this skill disagrees with the orchestration, the orchestration wins. In particular:
+- The only AI image generation allowed is the OpenAI concept, used as a read-only reference in a separate viewer
+  after the designer approves it. Every production path and pixel is built natively in a blank Photoshop or
+  Illustrator document. Never place, embed, paste, trace, sample or paint over the concept, and never use
+  Generative Fill/Expand or any other generator in production.
+- If the brief forbids AI entirely, skip the concept stage and route the job to `hand-made` (human-only route).
+- Never claim the result is hand-drawn or AI-free; disclose AI assistance accurately.
+Use the rules below for style, technique and quality on top of that flow.
+
+Drawing apps per job: the designer picks **Photoshop + Illustrator (Adobe)** or **PhotoCraft + VectorCraft**. With
+the Craft pair, read "Photoshop" in this skill as PhotoCraft (painting, raster, the composition) and "Illustrator" as
+VectorCraft (vector construction), and use the tools, saving and folder rules in section 10a of the orchestration
+skill. The style, construction and quality rules here apply unchanged; only the app commands differ. Never use
+VectorCraft Image Trace or any tool that drives an app window in production.
 
 # Universal 2D Artwork Studio Skill v3.0
 
@@ -592,7 +615,7 @@ Preserve editable layers and clearly separate character, background, effects, an
 # SECTION L - THIS SETUP (added on install, 2026-11-21)
 
 ## 28. Standing user rules (override everything above)
-- **No AI image generation, ever.** No Firefly, Generative Fill/Expand, Neural Filters, text-to-image or AI upscalers. Pillow is for bookkeeping only (resize, contact sheets, measurements).
+- **No AI image generation in production, ever.** Exception (user, 2026-11-25): the OpenAI concept made in the concept stage of `universal-artwork-production-agent` may be generated and viewed as a read-only reference after the designer approves it. It never enters production. Everything else in this rule still applies to production. No Firefly, Generative Fill/Expand, Neural Filters, text-to-image or AI upscalers. Pillow is for bookkeeping only (resize, contact sheets, measurements).
 - **One layer per character part** inside one character group (eyes, ears, head, paws...). Scene, lighting and effects go on their own layers. This replaces the generic Illustrator layer names in section 21; keep a hidden `Guides` layer for construction.
 - Select Subject / Remove Background: ask once per job. Image Trace only of the user's own image, labelled as a trace.
 - Stock or Openverse images are never passed off as drawn art. Imported raster stays labelled as raster.

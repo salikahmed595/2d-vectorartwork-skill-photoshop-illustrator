@@ -3,3 +3,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Secrets (OpenAI key etc.) never go into the repo
+.env*

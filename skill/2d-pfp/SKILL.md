@@ -1,7 +1,30 @@
 ---
 name: 2d-pfp
-description: Produces premium 2D profile-picture (PFP) illustrations in the Quixotic portfolio style - a single hero character or duo, cinematic themed background, rim-lit glow, optional username title - from brief to finished 2000x2000 master. Use for any "2D PFP", avatar, Discord/Twitch/Kick/YouTube profile picture, gamer or streamer logo-portrait, couple PFP, or "make it like my portfolio" request. No AI image generation: Claude draws the artwork itself inside Adobe Illustrator and Photoshop. Covers style selection, drawing the character part by part, splitting the character into one editable layer per part (eyes, ears, hands, legs...) in layered PSD/AI, title lettering, finishing and QC. Rig-ready VTuber art belongs to vtuber-master; animated PFPs to motion-graphics-production.
+description: Produces premium 2D profile-picture (PFP) illustrations in the Quixotic portfolio style - a single hero character or duo, cinematic themed background, rim-lit glow, optional username title - from brief to finished 2000x2000 master. Use for any "2D PFP", avatar, Discord/Twitch/Kick/YouTube profile picture, gamer or streamer logo-portrait, couple PFP, or "make it like my portfolio" request. Claude draws the artwork itself natively inside Adobe Illustrator and Photoshop; AI image generation only for the approved concept reference of universal-artwork-production-agent. Covers style selection, drawing the character part by part, splitting the character into one editable layer per part (eyes, ears, hands, legs...) in layered PSD/AI, title lettering, finishing and QC. Rig-ready VTuber art belongs to vtuber-master; animated PFPs to motion-graphics-production.
 ---
+
+## Orchestration (mandatory, user 2026-11-25) - read this first
+This skill is a style and technique module that runs INSIDE the master orchestration
+`universal-artwork-production-agent` (`skill/universal-artwork-production-agent/SKILL.md`). Load and follow that
+skill first on every job, without exception. It owns the flow: brief and style contract -> OpenAI concept
+(reference only) -> concept QA -> designer approval -> blank native Adobe document and asset registry -> the seven
+stages for every asset (Sketch, Line Art, Color Fill, Texture, Shadows & Highlights, Effects, Color Grading) with
+independent verification and targeted correction -> assembly and final QA -> designer final approval -> export.
+
+Where this skill disagrees with the orchestration, the orchestration wins. In particular:
+- The only AI image generation allowed is the OpenAI concept, used as a read-only reference in a separate viewer
+  after the designer approves it. Every production path and pixel is built natively in a blank Photoshop or
+  Illustrator document. Never place, embed, paste, trace, sample or paint over the concept, and never use
+  Generative Fill/Expand or any other generator in production.
+- If the brief forbids AI entirely, skip the concept stage and route the job to `hand-made` (human-only route).
+- Never claim the result is hand-drawn or AI-free; disclose AI assistance accurately.
+Use the rules below for style, technique and quality on top of that flow.
+
+Drawing apps per job: the designer picks **Photoshop + Illustrator (Adobe)** or **PhotoCraft + VectorCraft**. With
+the Craft pair, read "Photoshop" in this skill as PhotoCraft (painting, raster, the composition) and "Illustrator" as
+VectorCraft (vector construction), and use the tools, saving and folder rules in section 10a of the orchestration
+skill. The style, construction and quality rules here apply unchanged; only the app commands differ. Never use
+VectorCraft Image Trace or any tool that drives an app window in production.
 
 # 2D PFP - portfolio-grade profile pictures
 
@@ -11,7 +34,9 @@ world behind them, strong colour script, glow, and optionally the client's usern
 The quality target is the nine pieces in `assets/portfolio/` - open them before every job. They are the
 bar for finish, not templates to copy.
 
-## No-AI rule (user, 2026-11-20) - overrides anything else in this skill
+## No-AI rule (user, 2026-11-20; narrowed by the orchestration 2026-11-25) - production only
+Exception (user, 2026-11-25): the OpenAI concept made in the concept stage of `universal-artwork-production-agent` may be generated and viewed as a read-only reference after the designer approves it. It never enters production. Everything else in this rule still applies to production.
+
 The picture is made by Claude **inside Adobe Photoshop and Adobe Illustrator only**. AI must not
 generate any part of the image.
 
