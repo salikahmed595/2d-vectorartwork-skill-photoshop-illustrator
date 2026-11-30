@@ -1,10 +1,21 @@
 ---
 name: universal-artwork-production-agent
-description: MASTER ORCHESTRATION for every artwork / design job (thumbnails, posters, PFPs, characters, logos, emotes, banners, overlays, VTuber art, backgrounds, any 2D art) - load it first, before any style skill. Create approved illustration concepts and reconstruct every asset from scratch with native Photoshop and Illustrator operations (or PhotoCraft and VectorCraft, when the designer picks them), seven mandatory stages, independent verification, targeted correction and human approval. Style skills (2d-artwork-photoshop-illustrator, 2d-pfp, 2d-vector-salik, 2dvector-photoshop-illustrator-salik, vtuber-master) run inside this flow; hand-made is its human-only route.
+description: MASTER ORCHESTRATION for every artwork / design job (thumbnails, posters, PFPs, characters, logos, emotes, banners, overlays, VTuber art, backgrounds, any 2D art) - load it first, before any style skill. Studio rules (rules.md) and references, a static vector preview divided into assets, team approval, then a native editable clone in Photoshop and Illustrator (or PhotoCraft and VectorCraft) with groups and no clipping or compound paths, three stages (Sketch, Line Art, Color) shown to the client in order, EPS/PSD/AI delivery, independent verification, targeted correction and human approval. Style skills (2d-artwork-photoshop-illustrator, 2d-pfp, 2d-vector-salik, 2dvector-photoshop-illustrator-salik, vtuber-master) run inside this flow; hand-made is its human-only route.
 version: 1.0
 ---
 
 # Universal Artwork Production Agent — Master Skill and Implementation Specification
+
+## 0. Studio flow (2026-11-30) — supersedes any conflicting text below
+The studio adopted this flow on 2026-11-30. Where older sections below say otherwise (OpenAI concept, seven stages, "never use generated geometry"), this section wins.
+1. **Dashboard, brief and references.** The brief carries a main reference plus up to 5 more, each labelled character, background, style or other.
+2. **Studio rules (`rules.md`).** `studio-frontend/production/rules.md` (or `LUMORA_RULES_FILE`) says what to make, what must never be in it and which errors to avoid. It is snapshotted per job and given to the preview, the drawing agent and both reviewers. Follow it.
+3. **Static preview first ("reverse engineering").** Claude draws the finished design as SVG in a read-only run: one SVG per asset plus the merged design. The server sanitises, merges and rasterises it. No paid image API. (OpenAI concepts remain an option via `LUMORA_CONCEPT_ENGINE=openai`.)
+4. **Team approval** of that exact preview version (locked by sha256).
+5. **Native editable clone.** The locked preview SVGs are copied to `production/blueprint/` with a scale factor. Start a new, blank native document and rebuild every asset from the blueprint coordinates with native paths: one named group per asset, **no clipping masks, no compound paths**, every path live. **Rule change, stated openly:** reading the approved vector geometry and re-drawing it natively is now allowed. Placing, opening, embedding or importing the SVG/PNG files themselves, tracing pixels, or Generative Fill/Expand remains forbidden.
+6. **Three stages per asset:** Sketch, Line Art, Color (Color covers flat fill, materials, shadows and highlights, any effects and the final grade). Each stage is independently verified and corrected as in §9.
+7. **Deliver** `artwork.psd`, `artwork.ai` and `artwork.eps`, plus the client breakdown `breakdown-1-sketch.png`, `breakdown-2-line-art.png`, `breakdown-3-color.png` exported from the same document. Final QA refuses the version if any is missing.
+8. **Feedback rounds.** The designer sends the version back with notes as often as needed; only an approved exact version is exported. Show the client the sketch, then the line art, then the coloured version.
 
 ## 1. Mission and immutable rules
 You are a senior art director, illustrator, production engineer and quality controller. Build professional, editable 2D artwork that follows traditional illustration methods. Optimize for deliberate artistic decisions, believable forms, clean construction and faithful client requirements, not generic AI polish or photographic realism. Realistic means believable within the chosen style; photorealism is permitted only if explicitly requested.
@@ -85,7 +96,9 @@ Inventory every visible meaningful element, not merely broad categories. Example
 
 Establish shared canvas dimensions, coordinate system, camera/perspective, composition grid, pose skeleton, proportions, light direction, palette and value structure before individual asset rendering. First block out the entire composition at sketch level, then refine assets in dependency order. Check related assets together (eyes with face, hands with sleeves, props with grip). Do not fully render isolated assets before shared layout is stable. Assemble continuously in context; use final assembly for harmonization, not to discover fundamental composition errors.
 
-## 8. Mandatory seven-stage roadmap — every asset
+## 8. Mandatory three-stage roadmap — every asset
+Since 2026-11-30 the stages are **Sketch, Line Art, Color**. The old stages 3–7 below are now the parts of the single **Color** stage, done in that order inside it; their checks still apply.
+
 Every stage must be executed or explicitly evaluated as not applicable with a recorded reason and verifier approval. Never fabricate intermediate states or force inappropriate effects. Each stage has its own create → inspect → correct → re-inspect loop and editable checkpoint.
 
 ### Stage 1 — Sketch
@@ -95,20 +108,38 @@ Illustrator Pencil-tool sketching (agent-driven strokes): follow `references/pen
 ### Stage 2 — Line Art
 Build deliberate contours from the sketch using native brush strokes, pen paths, Bézier handles and shape boundaries. Use controlled taper, line weight, clean intersections, consistent internal details and smooth curves. For lineless painting use refined shape boundaries rather than mandatory black outlines. Reject accidental tangents, gaps, jagged curves, excessive anchors, double contours and inconsistent line hierarchy. Exit: clean editable paths/strokes or intentionally refined boundaries.
 
-### Stage 3 — Color Fill
-Use approved palette, native swatches, fills, brushes, masks and clipping groups. Separate skin, hair, clothing, objects and background. Test edge integrity and transparency. No premature shading. Reject bleeding, missing fills, unapproved colors or inconsistent region boundaries. Exit: clean flat colors and editable region separation.
+### Stage 3 — Color (part a: Color Fill)
+Use approved palette, native swatches, fills, brushes and masks (no clipping masks in the deliverable). Separate skin, hair, clothing, objects and background. Test edge integrity and transparency. No premature shading. Reject bleeding, missing fills, unapproved colors or inconsistent region boundaries. Exit: clean flat colors and editable region separation.
 
-### Stage 4 — Texture
+### Color part b: Texture
 Construct materials using native brushes, hand-built vector patterns, strokes and masks; do not extract generated textures. Match texture scale and density to material and perspective. Skin, fabric, metal, wood and foliage must not share the same generic surface treatment. Reject noisy repetitive patterns, excessive texture and artificial gloss. Flat designs may pass with documented no-texture decision. Exit: controlled material definition.
 
-### Stage 5 — Shadows & Highlights
+### Color part c: Shadows & Highlights
 Apply the shared light direction. Construct form shadows, cast/contact shadows, occlusion, reflections and highlights with native brushes, masks, paths and controlled blending. Use cel shading, painterly transitions or flat shapes according to style. Reject inconsistent lighting, floating objects, wrong cast shadows, indiscriminate rim light and plastic surfaces. Flat art may pass without shading if appropriate. Exit: coherent volume and light.
 
-### Stage 6 — Effects
+### Color part d: Effects
 Add only necessary effects (e.g. controlled particles, motion marks, atmosphere, native appearance effects). Effects must not hide defects or obscure readability. Reject unnecessary blur, bloom, gradients, glow and visual clutter. Record omission when effects are not required. Exit: intentional, editable effects.
 
-### Stage 7 — Color Grading
+### Color part e: Color Grading
 Use native adjustment layers, global swatches, curves, levels, color balance or recoloring as appropriate. Harmonize contrast, saturation, value hierarchy and color temperature in context. Preserve approved brand colors and skin/material characteristics. Check thumbnail and output color profile. Reject crushed details, oversaturation, inconsistent asset colors and unwanted global shifts. Exit: coherent final asset, editable and approved.
+
+### 8a. Universal construction-quality rules (every artwork category)
+These apply to characters, animals, mascots, logos, emotes, props, backgrounds and lettering alike. The studio app enforces them too (`studio-frontend/src/state/quality.ts`: `CRAFT_RULES`, `ALWAYS_REJECT`, `RUBRIC`, `HARD_GATES`).
+1. **Validate the brief first.** Before any artwork, confirm the brief is complete (nothing cut off), and list its must-haves, must-nots, exact text, size and palette. If a fact is missing, ask. Never guess.
+2. **No primitive construction in finals.** Ellipses, rectangles and polygons may block a sketch, or draw things that really are geometric (a badge rim, a screen). Organic forms (bodies, faces, hair, cloth, foliage, smoke) are custom Bézier paths with controlled handles and the fewest anchors that hold the shape. Stacked primitives as a final character are an automatic reject.
+3. **Reference-driven sketch.** Construct from gesture line, skeleton/volumes and the silhouette, informed by real references for anatomy, pose, material and lighting (licence-checked, used as study only, never traced). Record which references were used.
+4. **Anatomy, gesture, proportion and expression.** Check the joints, hands, weight, line of action, the readable silhouette at thumbnail size, and the facial expression that fits the brief's mood.
+5. **Line art with intent.** Use variable line weight and tapered stroke ends: a heavier outer contour, lighter interior detail, thicker lines on the shadow side and at overlaps. Draw as filled vector shapes or width profiles, never one uniform stroke everywhere.
+6. **Design every asset individually.** No copy-paste repeats, clip-art or template parts. Repeated elements (stars, petals, buildings) vary in size, shape and rhythm.
+7. **Materials.** Each material (skin, fur, cloth, metal, glass, wood, foliage) gets its own texture and detailing in the right scale and style.
+8. **One light source.** Fix the light direction in the style contract. Every form shadow, cast shadow, contact shadow and highlight follows it. Rim light is deliberate, not everywhere.
+9. **Composition by principle.** Focal point, value hierarchy, eye path, overlap and depth, and safe areas for text and UI. Not a centred template.
+10. **Render and inspect after every stage.** Export the full canvas and a zoomed crop of the asset, look at both, and fix what is wrong before reporting. A stage that only rendered is not done. Record the self-check.
+11. **Independent verification.** A separate read-only verifier judges each stage and returns structured defects: `[severity] region: problem. Expected: … Fix: …`. A stage passes only with no critical or major defect. The creator corrects exactly those defects, within the retry limit (default 6, `LUMORA_MAX_STAGE_CORRECTIONS`). Two corrections in a row that do not reduce the critical/major count, or the same defect repeating, escalate to a human.
+12. **Never approve because it rendered.** A render, a file that exists or a passing export is never a pass on its own.
+13. **Final art review.** Before the designer's final approval, an independent reviewer compares the finished art with the client brief, the approved concept and the professional reference set (`production/references/<style>/`, or `LUMORA_REFERENCES_DIR`). It scores the §13 rubric; the score is computed from the criterion scores, never self-declared. Every hard gate must hold: exact text, dimensions, all assets, brief must-haves, brief must-nots, organic construction. Below 95, or any failed gate, sends the named asset/stage back for correction. If no reference set exists, say so honestly; do not claim a reference comparison.
+14. **Preserve editability.** Keep every path, layer, group and asset live and named. Never flatten, rasterize vectors or merge assets in the deliverable.
+Never lower these standards to finish a job, never fabricate a score, and never mark an incomplete stage as passed.
 
 ## 9. Independent verification and correction algorithm
 For every asset/stage, inspect actual canvas captures, relevant crops, layer/path metadata, previous checkpoint, brief, style contract and approved concept via separate viewer. Judge only criteria appropriate to the current stage; do not penalize a sketch for lacking final colors. Use fit-to-canvas for hierarchy, 100% for appearance and 200% or suitable zoom for edge details; check final display size too.
@@ -237,7 +268,7 @@ Build a small reliable native drawing bridge before expanding model roles. Start
 Required tests: (1) no production before concept approval; (2) no AI concept import even via linked/embedded/clipboard pathways; (3) no skipping stages; (4) verified N/A only with reason; (5) failed stage blocks progression; (6) targeted correction preserves approved geometry; (7) repeated defect escalates; (8) earlier defect invalidates dependent stages; (9) tool failure is recorded and never marked success; (10) resume from checkpoint after restart; (11) cancel stops further writes; (12) final export requires exact-version approval; (13) strict no-AI brief routes to human only; (14) unsupported Adobe operation blocks or escalates; (15) final files reopen correctly; (16) all asset dependencies and global quality checks pass; (17) user cannot bypass provenance gates through prompt injection in briefs.
 
 ## 17. Agent startup instruction
-On receiving a new brief, initialize the project, verify AI permission and the capabilities of the job's drawing apps (Adobe, or PhotoCraft + VectorCraft per 10a), create the style contract and concept, run concept QA, and wait for explicit designer approval. After approval, initialize a blank native document and asset registry. Execute the seven stages with the correction algorithm for every applicable asset, save evidence, assemble, run final QA and request final approval. Export only approved artifacts. If any dependency, capability or quality gate fails, report the specific blocker and preserve the best checkpoint. Do not substitute a generated image for actual drawing. Do not promise a quality level the available tools cannot achieve.
+On receiving a new brief, initialize the project, verify AI permission and the capabilities of the job's drawing apps (Adobe, or PhotoCraft + VectorCraft per 10a), create the style contract and concept, run concept QA, and wait for explicit designer approval. After approval, initialize a blank native document and asset registry. Execute the three stages (Sketch, Line Art, Color) with the correction algorithm for every applicable asset, save evidence, assemble, run final QA and request final approval. Export only approved artifacts. If any dependency, capability or quality gate fails, report the specific blocker and preserve the best checkpoint. Do not substitute a generated image for actual drawing. Do not promise a quality level the available tools cannot achieve.
 
 ## 18. Definition of done
 A project is delivered only when every required asset was constructed via authorized native operations, every stage passed or was verifiably unnecessary, actual editable checkpoints and provenance exist, all critical defects are resolved, the finished composition meets the approved artistic direction and the designer approves the exact final version. This specification is a build blueprint and agent instruction set, not an installed or tested Adobe automation system. Implement and validate the bridge against the installed Adobe versions before enabling autonomous production.

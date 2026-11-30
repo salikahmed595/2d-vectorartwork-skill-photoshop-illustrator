@@ -119,12 +119,14 @@ def doc_list() -> list:
 
 
 def doc_save(path: str, doc: str | None = None, overwrite: bool = False) -> dict:
-    """Save as editable .ai, or .pdf (keeps Illustrator editing capabilities)."""
+    """Save as editable .ai, .eps (vector, for print) or .pdf (keeps Illustrator editing capabilities)."""
     p = norm_path(path, overwrite=overwrite)
     ext = os.path.splitext(p)[1].lower()
-    if ext not in (".ai", ".pdf"):
-        raise AdobeError("doc save writes .ai or .pdf (use doc export for png/jpg/svg)")
-    return _run("var d=__doc();var o;if(ARGS.ext=='.pdf'){o=new PDFSaveOptions();o.preserveEditability=true;}else{o=new IllustratorSaveOptions();o.pdfCompatible=true;}"
+    if ext not in (".ai", ".pdf", ".eps"):
+        raise AdobeError("doc save writes .ai, .eps or .pdf (use doc export for png/jpg/svg)")
+    return _run("var d=__doc();var o;if(ARGS.ext=='.pdf'){o=new PDFSaveOptions();o.preserveEditability=true;}"
+                "else if(ARGS.ext=='.eps'){o=new EPSSaveOptions();o.embedAllFonts=true;o.includeDocumentThumbnails=true;o.cmykPostScript=false;}"
+                "else{o=new IllustratorSaveOptions();o.pdfCompatible=true;}"
                 "d.saveAs(new File(ARGS.path),o);return __dinfo(d);", path=p, ext=ext, doc=doc)
 
 

@@ -96,7 +96,7 @@ def doc_list(ctx):
 @click.option("--overwrite", is_flag=True)
 @click.pass_context
 def doc_save(ctx, path, overwrite):
-    """Save as editable .ai or .pdf."""
+    """Save as editable .ai, .eps or .pdf."""
     call(ctx, ops.doc_save, path=path, overwrite=overwrite)
 
 
@@ -488,7 +488,7 @@ MCP_TOOLS = [
     (ops.doc_open, "Open .ai/.pdf/.svg/.eps or an image by absolute path."),
     (ops.doc_info, "Document info: size, artboards, layer and item counts."),
     (ops.doc_list, "Info about every open document."),
-    (ops.doc_save, "Save as editable .ai or .pdf. overwrite=true replaces an existing file."),
+    (ops.doc_save, "Save as editable .ai, .eps (vector, for print) or .pdf. overwrite=true replaces an existing file."),
     (ops.doc_export, "Export the active artboard to png/jpg/svg (scale for png/jpg)."),
     (ops.doc_close, "Close; save=true saves first, otherwise changes are discarded."),
     (ops.doc_undo, "Undo N steps."),

@@ -116,11 +116,18 @@ def test_bad_points_json_is_usage_error(rec):
     assert invoke("path", "--points", "nope").exit_code == 2
 
 
-def test_save_only_ai_or_pdf(rec, tmp_path):
+def test_save_only_ai_pdf_or_eps(rec, tmp_path):
     res = invoke("--json", "doc", "save", str(tmp_path / "x.svg"))
-    assert ".ai or .pdf" in json.loads(res.output)["error"]
+    assert ".ai, .eps or .pdf" in json.loads(res.output)["error"]
     assert invoke("--json", "doc", "save", str(tmp_path / "x.ai")).exit_code == 0
     assert rec.calls[0][1]["ext"] == ".ai"
+
+
+def test_save_eps_for_print_keeps_vectors_editable(rec, tmp_path):
+    assert invoke("--json", "doc", "save", str(tmp_path / "art.EPS")).exit_code == 0
+    body, args = rec.calls[0]
+    assert args["ext"] == ".eps"
+    assert "EPSSaveOptions" in body and "embedAllFonts=true" in body
 
 
 def test_item_group_order(rec):

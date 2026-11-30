@@ -143,6 +143,14 @@ def test_save_ai_and_reopen(doc):
     ops.layer_select("Layer 1")  # the reopened file restores 'Top' (hidden) as the active layer
 
 
+def test_save_eps(doc):
+    ops.doc_save(str(OUT / "e2e-eps.eps"), overwrite=True)
+    head = (OUT / "e2e-eps.eps").read_bytes()[:64]
+    # plain PostScript, or the DOS EPS binary header Illustrator writes when it adds a preview
+    assert head.startswith(b"%!PS-Adobe") or head[:4] == bytes([0xC5, 0xD0, 0xD3, 0xC6]), head
+    ops.doc_save(str(OUT / "e2e-ai-2.ai"), overwrite=True)  # back to an .ai file so later tests save normally
+
+
 def test_place_and_trace(doc):
     if not PS_PNG.exists():
         pytest.skip("run the Photoshop E2E first (it makes the image to trace)")
