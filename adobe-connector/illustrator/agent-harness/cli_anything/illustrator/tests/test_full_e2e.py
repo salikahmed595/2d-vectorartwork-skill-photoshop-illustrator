@@ -271,3 +271,31 @@ def test_curves_are_real_bezier_curves(doc):
             assert close_to(im.getpixel((90, 220)), (0, 170, 0))
     finally:
         ops.doc_close(save=False, doc=made["name"])
+
+
+def test_structure_check_on_a_saved_file(doc):
+    """The studio's structure check (flow diagram step 10) against the real Illustrator: it finds a compound
+    path, a clipping mask and a generic layer name in a saved .ai, and closes only what it opened."""
+    made = ops.doc_new(200, 200)
+    ops.path_svg("M10 10 L90 10 L90 90 Z M30 30 L60 30 L60 60 Z", name="Donut")
+    ops.shape("rect", 100, 100, 60, 60, fill="#cc3300", name="Hat")
+    ops.shape("ellipse", 110, 110, 30, 30, fill="#ffffff", name="HatClip")
+    ops.item_group(["Hat", "HatClip"], name="Character")
+    ops.script_run("var g=app.activeDocument.groupItems.getByName('Character');g.clipped=true;'ok'")
+    f = OUT / "e2e-structure.ai"
+    ops.doc_save(str(f), overwrite=True)
+    ops.doc_close(doc="e2e-structure.ai")
+    assert made["name"] not in [d["name"] for d in ops.doc_list()]
+
+    r = ops.doc_structure(path=str(f))
+    assert r["compoundPaths"] == 1, r
+    assert r["clipping"] >= 1, r
+    assert "Character" in r["groups"], r
+    assert any(g.startswith("layer Layer 1") for g in r["generic"]), r
+    assert "e2e-structure.ai" not in [d["name"] for d in ops.doc_list()], "a file it opened is closed again"
+
+    ops.doc_open(str(f))
+    r2 = ops.doc_structure(path=str(f))
+    assert r2["compoundPaths"] == 1
+    assert "e2e-structure.ai" in [d["name"] for d in ops.doc_list()], "an already open document is left open"
+    ops.doc_close(doc="e2e-structure.ai")

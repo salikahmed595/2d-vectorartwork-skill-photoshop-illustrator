@@ -52,6 +52,23 @@ def test_line_gets_stroke_not_fill(rec):
     assert a["fill"] == "none" and a["stroke"] == [0, 0, 0]
 
 
+def test_doc_structure_checks_compound_clipping_and_names(rec, tmp_path):
+    f = tmp_path / "artwork.ai"
+    f.write_text("x")
+    res = invoke("--json", "doc", "structure", "--path", str(f))
+    assert res.exit_code == 0, res.output
+    body, args = rec.calls[0]
+    assert args["path"].endswith("artwork.ai")
+    for needle in ("compoundPathItems.length", ".clipped", ".clipping", "DONOTSAVECHANGES", "opened"):
+        assert needle in body
+    # never closes a document it did not open
+    assert "if(opened){d.close" in body
+
+
+def test_doc_structure_is_an_mcp_tool():
+    assert any(fn is ops.doc_structure for fn, _ in illustrator_cli.MCP_TOOLS)
+
+
 def test_path_points_json(rec):
     invoke("path", "--points", "[[0,0],[10,5],[0,10]]", "--closed", "--fill", "#00ff00")
     a = rec.calls[0][1]

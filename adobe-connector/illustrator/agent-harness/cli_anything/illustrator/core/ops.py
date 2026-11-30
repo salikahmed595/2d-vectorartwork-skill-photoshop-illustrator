@@ -114,6 +114,27 @@ def doc_info(doc: str | None = None) -> dict:
     return _run("return __dinfo(__doc());", doc=doc)
 
 
+def doc_structure(path: str | None = None, doc: str | None = None) -> dict:
+    """Structure check for a hand-off file: compound paths, clipping masks, layer and group names.
+
+    With path, the file is opened, read and closed again without saving (an already open copy is
+    read and left open). Studio rule: no compound paths, no clipping masks, one named group per
+    asset, plain names (never "Layer 1" or "Path 37")."""
+    p = norm_path(path, must_exist=True) if path else None
+    return _run(
+        "var d=null,opened=false;"
+        "if(ARGS.path){var f=new File(ARGS.path);for(var i=0;i<app.documents.length;i++){try{if(app.documents[i].fullName.fsName==f.fsName){d=app.documents[i];}}catch(e){}}"
+        "if(!d){d=app.open(f);opened=true;}}else{d=__doc();}"
+        "function gen(n){return !n||/^(layer|group|path|compound path|clip group|<[^>]*>)\\s*\\d*$/i.test(n);}"
+        "try{var o={document:d.name,compoundPaths:d.compoundPathItems.length,clipping:0,layers:[],groups:[],generic:[]};"
+        "var L=__walkL(d,'',[]);for(var i=0;i<L.length;i++){o.layers.push(L[i].path);if(gen(L[i].L.name)){o.generic.push('layer '+L[i].path);}}"
+        "for(var g=0;g<d.groupItems.length;g++){var G=d.groupItems[g];if(G.clipped){o.clipping++;}var top=G.parent.typename=='Layer';"
+        "o.groups.push(G.name);if(top&&gen(G.name)){o.generic.push('group '+(G.name||'(unnamed)')+' on layer '+G.layer.name);}}"
+        "for(var q=0;q<d.pathItems.length;q++){if(d.pathItems[q].clipping){o.clipping++;}}"
+        "return o;}finally{if(opened){d.close(SaveOptions.DONOTSAVECHANGES);}}",
+        path=p, doc=doc)
+
+
 def doc_list() -> list:
     return _run("var o=[];for(var i=0;i<app.documents.length;i++){o.push(__dinfo(app.documents[i]));}return o;")
 

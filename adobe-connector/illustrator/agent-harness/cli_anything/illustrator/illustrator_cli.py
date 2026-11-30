@@ -85,6 +85,14 @@ def doc_info(ctx):
     call(ctx, ops.doc_info)
 
 
+@doc.command("structure")
+@click.option("--path", default=None, help="Open this .ai/.eps, check it and close it again without saving.")
+@click.pass_context
+def doc_structure(ctx, path):
+    """Structure check: compound paths, clipping masks, layer/group names."""
+    call(ctx, ops.doc_structure, path=path)
+
+
 @doc.command("list")
 @click.pass_context
 def doc_list(ctx):
@@ -492,6 +500,7 @@ MCP_TOOLS = [
     (ops.doc_export, "Export the active artboard to png/jpg/svg (scale for png/jpg)."),
     (ops.doc_close, "Close; save=true saves first, otherwise changes are discarded."),
     (ops.doc_undo, "Undo N steps."),
+    (ops.doc_structure, "Structure check before hand-off: counts compound paths and clipping masks, lists layers and groups, flags generic names (Layer 1, Path 37). path= opens a file, checks it and closes it unsaved."),
     (ops.layer_list, "All layers and sublayers with visibility, lock, opacity and item counts."),
     (ops.layer_add, "Add a layer (or sublayer with parent); it becomes active."),
     (ops.layer_rename, "Rename a layer."),
@@ -501,7 +510,7 @@ MCP_TOOLS = [
     (ops.layer_arrange, "Move a layer front/back/forward/backward."),
     (ops.shape, "Draw rect|rounded-rect|ellipse|polygon|star|line in box x,y,w,h (points, y down). fill/stroke hex or 'none'. Give name to edit later."),
     (ops.path_draw, "Draw a path through points: straight segments, smooth=true for curves through the points, or per-point Bezier handles. closed for a shape."),
-    (ops.path_svg, "Draw real Bezier curves from SVG path data (M L H V C S Q T A Z), e.g. 'M10 80 C40 10 65 10 95 80 Z'. Best for organic shapes: flames, feathers, hair, leaves, lettering. Several M parts make one compound path (inner parts cut holes)."),
+    (ops.path_svg, "Draw real Bezier curves from SVG path data (M L H V C S Q T A Z), e.g. 'M10 80 C40 10 65 10 95 80 Z'. Best for organic shapes: flames, feathers, hair, leaves, lettering. Several M parts make one compound path (inner parts cut holes) — studio hand-off files forbid compound paths, so send one M part per call there and draw holes as their own shapes."),
     (ops.text_add, "Add point text with top-left at x,y."),
     (ops.text_edit, "Change a text item's content, size, colour or font."),
     (ops.item_list, "List top-level items per layer: name, type, bounds [l,t,r,b], paint."),
