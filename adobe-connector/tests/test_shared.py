@@ -221,6 +221,54 @@ def test_connect_dispatches_the_checked_clsid(monkeypatch):
     assert b.app().Version == "25.12.0" and made == ["{CLSID-2024}"]
 
 
+def _server_exec_failed(clsid):
+    raise Exception("(-2146959355, 'Server execution failed', None, None)")
+
+
+def test_dispatch_failure_names_the_dialog_blocking_startup(monkeypatch):
+    """Photoshop stuck behind a startup error dialog never registers for COM; say so instead of 'install it'."""
+    made, b = pinned(monkeypatch)
+    monkeypatch.setattr(jb, "_dispatch", _server_exec_failed)
+    seen = []
+    monkeypatch.setattr(jb, "_app_dialogs", lambda exe: seen.append(exe) or
+                        ["Could not load actions because an unexpected end-of-file was encountered."])
+    with pytest.raises(jb.AdobeError) as e:
+        b.app()
+    msg = str(e.value)
+    assert "Could not load actions because an unexpected end-of-file was encountered." in msg
+    assert "dialog" in msg and "Install" not in msg
+    assert seen == ["D:/softwares/Adobe Photoshop 2024/Photoshop.exe"]
+
+
+def test_dispatch_failure_without_a_dialog_keeps_the_original_message(monkeypatch):
+    made, b = pinned(monkeypatch)
+    monkeypatch.setattr(jb, "_dispatch", _server_exec_failed)
+    monkeypatch.setattr(jb, "_app_dialogs", lambda exe: [])
+    with pytest.raises(jb.AdobeError, match="Could not start or reach Adobe Photoshop 2024"):
+        b.app()
+
+
+def test_dialog_lookup_failure_never_hides_the_com_error(monkeypatch):
+    made, b = pinned(monkeypatch)
+    monkeypatch.setattr(jb, "_dispatch", _server_exec_failed)
+    def broken(exe):
+        raise OSError("user32 unavailable")
+    monkeypatch.setattr(jb, "_app_dialogs", broken)
+    with pytest.raises(jb.AdobeError, match="Server execution failed"):
+        b.app()
+
+
+def test_app_dialogs_is_empty_off_windows(monkeypatch):
+    monkeypatch.setattr(jb.sys, "platform", "linux")
+    assert jb._app_dialogs("C:/x/Photoshop.exe") == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="real window enumeration needs Windows")
+def test_app_dialogs_real_enumeration_finds_nothing_for_an_unknown_exe():
+    """Integration: walks the real desktop windows through user32 without raising."""
+    assert jb._app_dialogs("C:/no/such/folder/NotAnAdobeApp.exe") == []
+
+
 @pytest.mark.parametrize("raw,exe", [
     ('"C:\\Program Files\\Adobe\\Adobe Photoshop 2024\\Photoshop.exe" /Automation', "C:\\Program Files\\Adobe\\Adobe Photoshop 2024\\Photoshop.exe"),
     ("D:\\softwares\\Adobe Photoshop 2024\\Photoshop.exe /Automation", "D:\\softwares\\Adobe Photoshop 2024\\Photoshop.exe"),

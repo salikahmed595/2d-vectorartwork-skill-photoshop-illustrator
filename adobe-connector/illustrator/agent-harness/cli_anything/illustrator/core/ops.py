@@ -56,17 +56,18 @@ _backend: JsxBackend | None = None
 def backend() -> JsxBackend:
     global _backend
     if _backend is None:
-        # Pinned to Illustrator 2022 (v26), the version the studio uses: no other version is ever launched (2027 asks for a licence key).
-        _backend = JsxBackend(PROGID, "Adobe Illustrator", SETUP, TEARDOWN, required_major=REQUIRED_MAJOR, version_label="2022")
+        # Pinned to Illustrator 2024 (v28), the version installed in the studio (switched from 2022 on 2026-12-01):
+        # no other version is ever launched (2027 asks for a licence key).
+        _backend = JsxBackend(PROGID, "Adobe Illustrator", SETUP, TEARDOWN, required_major=REQUIRED_MAJOR, version_label="2024")
     return _backend
 
 
-PROGID = "Illustrator.Application.26"
-REQUIRED_MAJOR = 26
+PROGID = "Illustrator.Application.28"
+REQUIRED_MAJOR = 28
 
 
 def app_check() -> dict:
-    """Is Illustrator 2022 installed and registered? Reads the registry only; starts nothing."""
+    """Is Illustrator 2024 installed and registered? Reads the registry only; starts nothing."""
     status = backend().check()
     if not status["ok"]:
         raise AdobeError(status["message"])

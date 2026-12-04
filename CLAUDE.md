@@ -1,5 +1,8 @@
 # Project rules
 
+Start of any session (new account or machine): read `PROJECT-CONTEXT.md` first. It is the one-file handoff of the
+whole project (layout, flow, decisions, open questions, next steps).
+
 ## Every design job follows the master orchestration (user, 2026-11-25)
 For ANY artwork or design request (thumbnails, posters, PFPs, characters, logos, emotes, banners, overlays,
 VTuber art, backgrounds), load and follow `skill/universal-artwork-production-agent/SKILL.md` first, with no

@@ -1,0 +1,60 @@
+{
+  "revision": "v2 rejected by the designer as 'AI slop'. Direction now: looks drawn by a human graphic illustrator, not a generated esports mascot template.",
+  "medium": "Hand-drawn flat graphic illustration in the spirit of mid-century and indie screen-print character design: few bold flat shapes, ONE flat shadow shape per colour where it matters, no gradients, no shine",
+  "human_markers": [
+    "brush-inked contour with visible pressure: thick on shadow sides, thin to almost nothing on lit sides, lines that stop short and leave gaps instead of sealing every shape",
+    "deliberate simplification: the fox is designed from a few big shapes, not rendered fur",
+    "slight asymmetry and personality: one ear a little bent, a lopsided half-smile, eyes as simple dots or ovals with one highlight",
+    "hand-lettered title with uneven baseline and letters that differ slightly in size, not a font",
+    "limited flat palette, colours a little off-register from the line art in one or two places like a print"
+  ],
+  "silhouette": "Big simple head, compact shoulders, one bent ear; readable at 64 px",
+  "shape_vocabulary": "Big soft triangles and leaf shapes for ears, muzzle and cheek tufts; plain circles; no small fussy fur strands",
+  "line_weights": {
+    "outer_contour": "4-14 px, varying with pressure",
+    "inner_detail": "2-6 px, sparse",
+    "colour": "#1E1B2E",
+    "style": "brush ink, tapered ends, open gaps allowed"
+  },
+  "palette": {
+    "fox_orange": "#F28C28",
+    "fox_orange_shadow": "#C8621A",
+    "cream": "#FFF1DC",
+    "cream_shadow": "#E8CFAE",
+    "ink": "#1E1B2E",
+    "headset": "#2E2A3F",
+    "headset_accent": "#3FE0D0",
+    "bg_deep": "#2B1E4A",
+    "bg_badge": "#5B3FA0",
+    "bg_ring": "#7C5CD6",
+    "title_fill": "#FFF1DC",
+    "sparkle": "#FFE08A"
+  },
+  "value_hierarchy": "Fox face is the focal point; background two mid-dark purples; title second focal point",
+  "perspective": "Flat, three-quarter head turn to the right",
+  "light_direction": "Top-left key light; shadows fall bottom-right as hard-edged shapes",
+  "material_treatment": "Fur is flat shape only (no strands, no notches everywhere); headset is two flat tones, no highlight shine",
+  "detail_budget": "Very low: about 15-25 shapes for the character; detail only in the face",
+  "background_treatment": "Flat deep purple square with one flat lighter circle; no ring glow, no scenery",
+  "edge_hierarchy": "All edges crisp; no soft edges anywhere",
+  "negative_space": "Breathing room around the head inside the circle; title on a slight arc below the chin",
+  "typography": "Hand-lettered FOXBYTE in chunky brush capitals, uneven baseline, cream fill, ink outline that varies in weight; not a font",
+  "prohibited": [
+    "photorealism",
+    "3D shading",
+    "glow",
+    "bloom",
+    "lens blur",
+    "gradient meshes",
+    "random texture",
+    "extra limbs or fingers",
+    "text other than FOXBYTE",
+    "generic esports/Twitch mascot template look",
+    "glossy highlights",
+    "hoodie",
+    "perfect uniform outlines",
+    "sparkle cliches beyond two simple four-point stars",
+    "over-detailed fur tufts",
+    "sticker-style thick white border"
+  ]
+}

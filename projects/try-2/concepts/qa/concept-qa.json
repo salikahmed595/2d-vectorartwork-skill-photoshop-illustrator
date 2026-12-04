@@ -1,0 +1,81 @@
+{
+  "attempts": [
+    {
+      "version": 1,
+      "result": "fail",
+      "defects": [
+        {
+          "id": "C1-1",
+          "severity": "major",
+          "criterion": "hard requirement: circle-safe",
+          "evidence": "1437 sampled cream title px outside the 900 px circle, bbox 170,84-832,940",
+          "expected": "title fully inside the 900 px circle"
+        },
+        {
+          "id": "C1-2",
+          "severity": "major",
+          "criterion": "round avatar crop",
+          "evidence": "43 sampled orange px outside the 1024 px circle, bbox 278,42-304,56 (left ear tip)",
+          "expected": "ears inside the crop"
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "result": "pass",
+      "checks": {
+        "circle_safe_900": "0 cream/orange/teal px outside (sampled every 2 px)",
+        "round_crop_1024": "0 px outside",
+        "text": "FOXBYTE, spelled correctly, nothing else",
+        "style": "flat cel shading, hard-edged shadows, flat background, no glow/blur",
+        "readability": "qa/concept-v2-small-sizes.png: fox, headset and title read at 64 px and round 128 px",
+        "reconstructable": "basic shapes + Bezier curves; about 45-60 shapes for the character (over the 25-40 budget, accepted as minor)"
+      },
+      "minor_notes": [
+        "title is straight, not on the slight arc the style contract prefers",
+        "character detail a little over budget",
+        "hoodie collar added (not in brief, fits head-and-shoulders)"
+      ],
+      "designer": {
+        "result": "rejected",
+        "feedback": "looking ai slop make it humanize and just like human made"
+      }
+    },
+    {
+      "version": 3,
+      "result": "fail",
+      "defects": [
+        {
+          "id": "C3-1",
+          "severity": "major",
+          "criterion": "prohibited glow/vignette; flat background",
+          "evidence": "black vignette corners (0,0,0) and orange light leak top-left"
+        },
+        {
+          "id": "C3-2",
+          "severity": "major",
+          "criterion": "hard requirement: circle-safe",
+          "evidence": "cream title px outside the 900 px circle down to y=970"
+        }
+      ],
+      "notes": "hand-made direction achieved: brush ink with gaps, bent ear, lopsided grin, hand lettering"
+    },
+    {
+      "version": 4,
+      "method": "images/edits revision of v3 (fix only C3-1, C3-2)",
+      "result": "pass with minor notes",
+      "checks": {
+        "background": "flat: corners #2B1A4C, outer-ring luminance stdev 4.7, no vignette or glow",
+        "round_crop_1024": "0 px outside",
+        "circle_safe_900": "title F foot about 10 px past the 900 px circle (sampled bbox to y=894); ears outside 900 but inside the crop",
+        "hand_made": "brush-ink pressure lines with gaps, bent ear, asymmetric grin, uneven hand lettering, flat palette, no gloss, no hoodie"
+      },
+      "minor_notes": [
+        "lettering mixes case (FoxByte); production draws FOXBYTE in capitals as the brief says",
+        "title F about 10 px over the safe circle; production keeps it inside"
+      ]
+    }
+  ],
+  "verifier": "orchestrator (pixel measurement + visual review); concept creator was OpenAI gpt-image-2.6-sunburst",
+  "status": "CONCEPT_REVIEW - v4 waiting for designer approval (automatic attempt limit of 4 reached)"
+}

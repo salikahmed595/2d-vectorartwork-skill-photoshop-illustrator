@@ -1,0 +1,17 @@
+{
+  "name": "craft-parallel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parallel, agent-optimised connector for PhotoCraft + VectorCraft: one isolated engine session per artwork asset, a worker pool, our own drawing macros, and the studio's production rules enforced in code.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "bin": { "craft-parallel": "bin/craft-parallel.mjs" },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:integration": "node --test --test-concurrency=1 \"tests/integration/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
+    "test:all": "npm test && npm run test:integration && npm run test:e2e",
+    "bench": "node --test --test-concurrency=1 tests/e2e/parallel-artwork.test.mjs"
+  }
+}

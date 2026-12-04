@@ -1,0 +1,32 @@
+{
+  "project_id": "try2-foxbyte-pfp",
+  "kind": "internal test job (first live run of craft-parallel with real agents)",
+  "client": "internal - no external client; channel name is a placeholder",
+  "ai_permission": "concept reference only (studio default); production fully native",
+  "category": "PFP / mascot",
+  "medium": "flat vector",
+  "drawing_apps": "PhotoCraft + VectorCraft",
+  "canvas": { "width": 1024, "height": 1024, "units": "px", "color": "sRGB" },
+  "exact_text": "FOXBYTE",
+  "subject": "A friendly gaming fox mascot, head and shoulders, three-quarter view facing right, confident grin, wearing an over-ear gaming headset with a small boom mic.",
+  "hard_requirements": [
+    "Canvas exactly 1024x1024 px",
+    "Title text exactly FOXBYTE, legible at 128 px",
+    "Readable silhouette at 64 px (Discord / Twitch avatar size)",
+    "Circle-safe: face and title inside the central 900 px circle",
+    "Editable layered PSD master, one named layer per part; vector source per part (SVG)",
+    "No generated pixels in production"
+  ],
+  "preferences": [
+    "Bold, friendly, esports-mascot energy without aggression",
+    "Purple background so the orange fox pops"
+  ],
+  "must_not": ["photorealism", "3D render look", "generic glow or bloom", "gradients everywhere", "extra characters", "misspelled text"],
+  "parts_for_parallel_production": [
+    { "asset": "background", "app": "vector", "z": 0 },
+    { "asset": "character", "app": "vector", "z": 1 },
+    { "asset": "title", "app": "vector", "z": 2 },
+    { "asset": "sparkles", "app": "vector", "z": 3 }
+  ],
+  "outputs": ["output/artwork.psd", "output/artwork.png", "assets/<part>/export/<part>.svg"]
+}

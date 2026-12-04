@@ -240,10 +240,10 @@ def test_place_imports_svg_as_editable_vectors(rec, tmp_path):
     assert rec.calls[-1][1]["svg"] is False
 
 
-def test_pinned_to_illustrator_2022():
-    """The studio uses Illustrator 2022 (v26, COM entry Illustrator.Application.26), never 2023 or any other version."""
+def test_pinned_to_illustrator_2024():
+    """The studio uses Illustrator 2024 (v28, COM entry Illustrator.Application.28), never any other version."""
     ops._backend = None
     b = ops.backend()
-    assert (ops.PROGID, ops.REQUIRED_MAJOR, b.version_label) == ("Illustrator.Application.26", 26, "2022")
-    assert b.wanted == "Adobe Illustrator 2022"
+    assert (ops.PROGID, ops.REQUIRED_MAJOR, b.version_label) == ("Illustrator.Application.28", 28, "2024")
+    assert b.wanted == "Adobe Illustrator 2024"
     ops._backend = None

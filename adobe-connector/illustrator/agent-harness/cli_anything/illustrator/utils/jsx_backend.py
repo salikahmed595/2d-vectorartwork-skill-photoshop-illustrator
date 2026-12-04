@@ -123,6 +123,77 @@ def _dispatch(clsid: str):
     return win32com.client.Dispatch(clsid)
 
 
+DIALOG_CLASSES = ("#32770", "PSDialogBox")  # standard Windows dialogs, Photoshop's own dialog boxes
+
+
+def _app_dialogs(exe: str) -> list[str]:
+    """Texts of the visible dialogs owned by a running ``exe``, e.g. a startup error.
+
+    An app stuck behind a modal dialog at startup never registers for COM, so the only error COM
+    gives is "Server execution failed". Reads window text with a timeout, so a hung app cannot
+    block the caller. Returns [] off Windows or when nothing is found.
+    """
+    if sys.platform != "win32":
+        return []
+    import ctypes
+    from ctypes import wintypes
+    user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+    want = os.path.normcase(os.path.normpath(exe))
+
+    def exe_of(pid: int) -> str:
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ""
+        try:
+            buf, size = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
+            ok = kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(size))
+            return os.path.normcase(os.path.normpath(buf.value)) if ok else ""
+        finally:
+            kernel32.CloseHandle(handle)
+
+    def text_of(hwnd) -> str:
+        buf, result = ctypes.create_unicode_buffer(2048), ctypes.c_size_t()
+        # WM_GETTEXT with SMTO_ABORTIFHUNG and a 1 s limit
+        if not user32.SendMessageTimeoutW(hwnd, 0x000D, 2048, buf, 0x0002, 1000, ctypes.byref(result)):
+            return ""
+        return buf.value.strip()
+
+    def class_of(hwnd) -> str:
+        buf = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(hwnd, buf, 256)
+        return buf.value
+
+    found: list[str] = []
+    seen_pids: dict[int, bool] = {}
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def on_window(hwnd, _):
+        if not user32.IsWindowVisible(hwnd) or class_of(hwnd) not in DIALOG_CLASSES:
+            return True
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value not in seen_pids:
+            seen_pids[pid.value] = exe_of(pid.value) == want
+        if not seen_pids[pid.value]:
+            return True
+        lines: list[str] = []
+
+        def on_child(child, _):
+            if class_of(child) == "Static":
+                text = text_of(child)
+                if text:
+                    lines.append(text)
+            return True
+
+        user32.EnumChildWindows(hwnd, proc(on_child), 0)
+        if lines:
+            found.append(" ".join(lines))
+        return True
+
+    user32.EnumWindows(proc(on_window), 0)
+    return found
+
+
 class JsxBackend:
     """Attach to (or launch) the app by COM and run JSX bodies.
 
@@ -182,6 +253,16 @@ class JsxBackend:
         try:
             app = _dispatch(status["clsid"])  # the exact class checked above, not whatever the ProgID says now
         except Exception as exc:  # pywintypes.com_error
+            try:
+                dialogs = _app_dialogs(status["exe"])
+            except Exception:  # diagnosis is best effort; never hide the COM error behind it
+                dialogs = []
+            if dialogs:
+                raise AdobeError(
+                    f"{self.wanted} is running but stuck behind a dialog, so it cannot take commands: "
+                    f"\"{' | '.join(dialogs)}\". Read it, press OK (or close it) in {self.app_label}, "
+                    f"then try again. Details: {exc}"
+                ) from exc
             raise AdobeError(
                 f"Could not start or reach {self.wanted} through COM ({self.progid}). "
                 f"{self._install_hint()} Details: {exc}"

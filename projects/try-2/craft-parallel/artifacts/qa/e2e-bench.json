@@ -1,0 +1,28 @@
+{
+  "parallelDrawMs": 4408,
+  "assembleMs": 2459,
+  "stats": {
+    "concurrency": 8,
+    "active": 0,
+    "queued": 0,
+    "peak": 6,
+    "completed": 549,
+    "failed": 0,
+    "busyMs": 21823,
+    "openSessions": 6,
+    "maxSessions": 16
+  },
+  "layers": [
+    "glow",
+    "title",
+    "character",
+    "city",
+    "mountains",
+    "sky"
+  ],
+  "oneWorkerDrawMs": 12681,
+  "speedup": 2.88,
+  "weight": 3,
+  "cpus": 12,
+  "at": "2026-11-26T11:43:44.555Z"
+}

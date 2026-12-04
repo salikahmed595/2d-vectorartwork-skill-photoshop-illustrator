@@ -53,7 +53,7 @@ def app_info(ctx):
 @app.command("check")
 @click.pass_context
 def app_check(ctx):
-    """Is Illustrator 2022 installed and registered? Starts nothing; exit code 1 if not."""
+    """Is Illustrator 2024 installed and registered? Starts nothing; exit code 1 if not."""
     call(ctx, ops.app_check)
 
 
@@ -490,7 +490,7 @@ def repl():
 
 
 MCP_TOOLS = [
-    (ops.app_check, "Check that Illustrator 2022 (the only version used) is installed, without starting it."),
+    (ops.app_check, "Check that Illustrator 2024 (the only version used) is installed, without starting it."),
     (ops.app_info, "Illustrator version, open documents and the active one."),
     (ops.doc_new, "Create a document with one artboard (points; 612x792 = US Letter)."),
     (ops.doc_open, "Open .ai/.pdf/.svg/.eps or an image by absolute path."),

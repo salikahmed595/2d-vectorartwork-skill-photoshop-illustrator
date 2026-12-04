@@ -1,0 +1,432 @@
+<title>Lumora Workflow Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; the board's yellow sticky note is the single accent, used for "decision" and "new step" marks only */
+:root{
+  --bg:#fbfaf6; --surface:#ffffff; --fg:#1d1c19; --muted:#5f5b52; --line:#e4e0d4;
+  --accent:#f2c419; --accent-ink:#3a2f00; --accent-soft:#fdf3c8;
+  --good:#1f7a4d; --warn:#a35a00; --bad:#b3261e;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15140f; --surface:#1e1d17; --fg:#ece8dc; --muted:#a8a294; --line:#34322a;
+  --accent:#f2c419; --accent-ink:#1d1700; --accent-soft:#3a3214;
+  --good:#5cc08b; --warn:#e0a24a; --bad:#ef7b72; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15140f; --surface:#1e1d17; --fg:#ece8dc; --muted:#a8a294; --line:#34322a;
+  --accent:#f2c419; --accent-ink:#1d1700; --accent-soft:#3a3214;
+  --good:#5cc08b; --warn:#e0a24a; --bad:#ef7b72; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.3rem}
+h2{font-size:1.5rem;padding-top:8px;border-top:1px solid var(--line)}
+section{display:flex;flex-direction:column;gap:14px}
+p,li{max-width:68ch}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font:600 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem}
+.muted{color:var(--muted)}
+.note{background:var(--accent-soft);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--display);font-weight:700;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font:600 .72rem/1.6 var(--mono);padding:0 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--good)} .part{color:var(--warn)} .no{color:var(--bad)}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 4px;border-radius:3px}
+.steps{list-style:none;padding:0;gap:10px}
+.steps li{display:grid;grid-template-columns:3.2rem 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-width:none}
+.steps li>div{min-width:0}
+.steps .n{font:700 1rem/1.4 var(--mono);color:var(--muted)}
+.steps li.gate{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.steps li.gate .n{color:var(--accent-ink);background:var(--accent);border-radius:4px;text-align:center}
+.steps b{font-family:var(--display)}
+.qs{counter-reset:q;list-style:none;padding:0;gap:12px}
+.qs li{counter-increment:q;padding-left:2.2rem;position:relative;max-width:none}
+.qs li::before{content:counter(q);position:absolute;left:0;top:0;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 .85rem/1.6rem var(--mono);text-align:center}
+.src li{font-size:.9rem}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px;text-decoration-thickness:2px}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.fb{display:flex;flex-direction:column;gap:16px}
+.fb fieldset{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:14px 16px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fb legend{font-family:var(--display);font-weight:700;padding:0 6px;max-width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--bg);font-size:.92rem}
+.opts input{accent-color:var(--accent-ink)}
+.opts label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.opts input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.fb textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.fb textarea.big{min-height:120px}
+.fb textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.btn{font:600 1rem var(--display);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 18px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.answers{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font-size:1.05rem}
+.card dl{margin:0;display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 14px;font-size:.92rem}
+.card dt{color:var(--muted)}
+.card dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+@media (max-width:560px){.card dl{grid-template-columns:1fr}.card dd{margin-bottom:6px}}
+.tally{font-size:.92rem}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">Quixotic Creatives · AI-Integrated Design Workflow · updated 30 Nov 2026 after the boss's answer</span>
+  <h1>Lumora Workflow Review</h1>
+  <p class="lede">The boss's flow is now built into Lumora: studio rules, a free static preview split into assets, team approval, an editable native clone, sketch → line art → colour for the client, and EPS/PSD/AI delivery.</p>
+  <p class="muted">Jump to <a href="#built">what was built</a>, <a href="#todo">what still has to be added</a>, <a href="#suggest">suggestions for the boss</a>, or <a href="#feedback">decisions and feedback</a>. The original review is kept below for reference.</p>
+</header>
+
+<section id="built">
+  <h2>What was built from the boss's flow</h2>
+  <div class="tbl"><table>
+    <tr><th>Boss's step</th><th>What Lumora does now</th><th>Status</th></tr>
+    <tr><td>Dashboard (portal integration later)</td><td>The Lumora dashboard: choose the artwork, write the brief, follow the job in Jobs.</td><td><span class="chip ok">in place</span></td></tr>
+    <tr><td>Brief + references: style, character, background, any</td><td>One main reference plus up to 5 more. Each must be labelled character, background, style or other. The labels go to the AI with the images.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td><code>rules.md</code>: what to make, what must not be in it, errors to avoid</td><td><code>production/rules.md</code> holds the studio rules. Each job keeps its own copy, and the rules go to the preview, the drawing agent and both reviewers.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Final design first, as a static preview ("reverse engineering")</td><td>Claude draws the whole design as SVG: one file per asset plus the merged design. It runs read-only, on your subscription, with no paid image API. The server cleans the SVG and turns it into images.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Divide into assets, design separately, then merge</td><td>Each asset is its own SVG, and the server merges them into one design, with each asset in its own named group. Jobs shows the merged preview and every asset.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Team approval</td><td>The team approves that exact preview version, and it is then locked. "Make a new preview" takes notes for the next version.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Clone in Photoshop / Illustrator, fully editable: groups, no clipping, no compound paths</td><td>The approved SVGs become a blueprint. The agent redraws them as new native paths in a blank document, with one named group per asset and no clipping masks or compound paths. It never opens or places the SVG files.</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Deliver EPS, PSD or AI</td><td><code>artwork.psd</code>, <code>artwork.ai</code> and now <code>artwork.eps</code>. EPS saving was tested in real Illustrator (a 433 KB file came out).</td><td><span class="chip ok">built</span></td></tr>
+    <tr><td>Feedback rounds</td><td>The designer can send any version back with notes, as many times as needed. Only the exact approved version is exported.</td><td><span class="chip ok">in place</span></td></tr>
+    <tr><td>Show the client the sketch, then the line art, then the coloured version</td><td>Three stages per asset (Sketch, Line Art, Color). The agent exports three images from the same file: 1 Sketch, 2 Line art, 3 Colour. Jobs shows them in that order with downloads. If one is missing, the work goes back for correction.</td><td><span class="chip ok">built</span></td></tr>
+  </table></div>
+  <p class="note"><b>Rule change, stated openly.</b> Production may now redraw the approved preview's shapes as new native paths. Placing, opening, tracing or painting over the preview files, or any generated pixels, is still forbidden. This is written into the master skill (<code>universal-artwork-production-agent</code>, §0).</p>
+  <p class="muted">Checked: 413 unit tests, the type check and 20 browser end-to-end runs pass. Those runs used the demo runner, which stands in for Claude and the Adobe apps. The code is pushed to <code>designer-software</code> and to the skill repo.</p>
+</section>
+
+<section id="todo">
+  <h2>What still has to be added</h2>
+  <div class="tbl"><table>
+    <tr><th>Gap</th><th>Why it matters</th><th>Suggested fix</th></tr>
+    <tr><td><b>First real job</b></td><td>The real Claude preview and the real clone in Photoshop/Illustrator haven't run on a live job yet. Quality and time are still unmeasured.</td><td>Run one real brief from start to finish, and time each step.</td></tr>
+    <tr><td><b>Machine check for "no clipping, no compound paths, groups"</b></td><td>Today the agent is told the rule and the reviewer looks at the result, but nothing reads the saved file to prove it.</td><td>After saving, read the AI file through the Illustrator connector and refuse the version if any clipping mask, compound path or ungrouped asset is found.</td></tr>
+    <tr><td><b>Stops for sketch and line art approval</b></td><td>The client breakdown is shown at the end. The board also wanted feedback after the sketch and after the line art, before colour starts.</td><td>Optional pause points: production stops after Sketch and after Line Art and waits for Approve or Request changes.</td></tr>
+    <tr><td><b>Client portal / share link</b></td><td>The boss said portal integration comes later. Today the client images are downloaded from the dashboard.</td><td>A read-only client page per job showing the three breakdown images, with an approve and comment box.</td></tr>
+    <tr><td><b>Notes pinned on the picture</b></td><td>Free-text notes are slower to act on than a click on the exact spot.</td><td>Click-to-comment on the preview and the breakdown images. The agent fixes only that area.</td></tr>
+    <tr><td><b>Usage-limit protection</b></td><td>On the subscription, a long job can hit the 5-hour limit partway through.</td><td>Show "Usage limit reached, resumes at …" and resume automatically, with the paid API fallback off by default.</td></tr>
+    <tr><td><b>Painterly styles</b></td><td>A Claude SVG preview is strong for flat, vector and cel styles, and weaker for painterly or very busy scenes.</td><td>Say so in the brief screen. For painterly briefs, let the boss choose the preview route (see decision 9).</td></tr>
+  </table></div>
+  <p class="muted">Fixed today while preparing this update: one drawing rule still suggested clipping masks for shading, which contradicted "no clipping". It now says the opposite, and a test guards it.</p>
+</section>
+
+<section id="suggest">
+  <h2>Suggestions for the boss</h2>
+  <ol class="qs">
+    <li><b>Make one person the owner of <code>rules.md</code>.</b> It now steers every job, so changes should be reviewed like a style guide. Consider a short per-client rules file on top of it.</li>
+    <li><b>Decide where the client sees the work.</b> Should the client see all three images at the end, or approve after the sketch and after the line art? Each extra client stop makes the job safer, and slower.</li>
+    <li><b>Set revision limits per stage</b>, for example 2 at sketch and line art and 1 at colour, and write them into client agreements. The dashboard can count them.</li>
+    <li><b>Give the reviewer a reference set per style.</b> Put 5–8 approved studio pieces per style in <code>production/references/&lt;style&gt;/</code>. The final reviewer compares against them, which raises the quality bar more than any prompt.</li>
+    <li><b>Run a pilot before promising timelines.</b> Run three real briefs (a PFP, a mascot, a thumbnail), time every step, and compare the native files with what a designer would deliver.</li>
+    <li><b>Agree who counts as "the team"</b> for the preview approval: one art lead, or two people? The app records who approved.</li>
+    <li><b>Keep the AI disclosure.</b> The exported report states that the work is AI-assisted. Keep that in client agreements too, because some clients and platforms ask.</li>
+  </ol>
+</section>
+
+<section>
+  <p class="eyebrow">Original review (before the boss's answer), kept for reference</p>
+</section>
+
+<section>
+  <h2>Summary</h2>
+  <ul>
+    <li><b>The designer sees nothing until the end because the only early preview is turned off.</b> The app's early preview is an OpenAI concept image, which is a paid API. If the OpenAI step is skipped, the first thing the designer sees is the finished artwork.</li>
+    <li><b>It is slow because every part goes through seven stages, with a check after each one.</b> The app saves a checkpoint after every stage of every part, exports two images, checks them, and allows up to 6 automatic corrections per stage. A 12-part character means 84 stages before anyone looks at it.</li>
+    <li><b>The board and the app disagree.</b> The board has a designer feedback round after <i>sketch and line art</i> and another after <i>colour</i>. The app has neither; it has only a concept approval and a final approval.</li>
+    <li><b>Claude is already on your subscription.</b> The drawing agent and the checker run on this computer's Claude login. Only the OpenAI concept step, plus an optional Anthropic API-key fallback, can cost money.</li>
+  </ul>
+  <p class="note"><b>Recommendation.</b> Make the first step a <b>Claude-drawn preview</b>: three quick thumbnails, then a flat colour comp drawn in Illustrator in one batch. It costs nothing beyond the subscription and takes minutes. The designer approves that comp, and production continues <i>on the same file</i> through the board's two feedback rounds.</p>
+</section>
+
+<section>
+  <h2>Your board compared with the app today</h2>
+  <div class="tbl"><table>
+    <tr><th>Board step</th><th>What the app does now</th><th>Status</th></tr>
+    <tr><td>Dashboard</td><td>Lumora: choose the artwork type, write the brief, follow the job.</td><td><span class="chip ok">in place</span></td></tr>
+    <tr><td>Brief &amp; references: artwork style and references</td><td>Art style, client brief, reference image, size; a checklist shows what is missing.</td><td><span class="chip ok">in place</span></td></tr>
+    <tr><td>Rules.md: artwork created through GPT or Claude</td><td>Claude writes a design plan in words, which the designer approves. The picture concept comes from OpenAI (<code>server/openai.ts</code>, paid per image, key read from <code>.env.txt</code>).</td><td><span class="chip part">paid / text only</span></td></tr>
+    <tr><td>Results in source file: PSD &amp; AI or EPS; editable for a human; grouped into BG &amp; Character or main parts; not compound</td><td>Layered PSD and AI with one layer per part. <b>No EPS export.</b> Grouping into background, character and main parts, and "no compound paths", are not checked before delivery.</td><td><span class="chip part">partly</span></td></tr>
+    <tr><td>Line art &amp; sketch</td><td>Done automatically for every part, inside the seven-stage loop.</td><td><span class="chip part">automatic</span></td></tr>
+    <tr><td>Feedback on line art &amp; sketch</td><td>No designer stop here.</td><td><span class="chip no">missing</span></td></tr>
+    <tr><td>Approval of line art &amp; sketch, then coloured version</td><td>No approval here; colour starts straight away.</td><td><span class="chip no">missing</span></td></tr>
+    <tr><td>Feedback on the coloured version</td><td>No designer stop here; only the automatic checker reviews it.</td><td><span class="chip no">missing</span></td></tr>
+    <tr><td>Final approval &amp; deliverable</td><td>The designer approves one exact version, which is then exported.</td><td><span class="chip ok">in place</span></td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Why a job takes so long</h2>
+  <p>A single drawing run is allowed up to 60 minutes, and each check up to 15 minutes. Inside a run, the agent repeats this for <b>every part × every stage</b>:</p>
+  <ol>
+    <li>draw the stage with single tool calls to Photoshop or Illustrator;</li>
+    <li>save an editable checkpoint copy;</li>
+    <li>export a full-canvas image and a close-up, then look at both;</li>
+    <li>write a stage report.</li>
+  </ol>
+  <p>After that, a separate checker reviews every stage. Anything below 95/100 goes back for correction, up to 6 rounds per stage. Most of the time goes into saving, exporting and checking work the designer never asked to see.</p>
+  <p>The drawing itself can be fast. Your skill's notes record a full Illustrator redraw of 193 shapes in about 10 seconds, because <code>ai_draw.py</code> sends the whole drawing to Illustrator as one script instead of one call per shape. The time goes into the loop around the drawing, not the drawing.</p>
+</section>
+
+<section>
+  <h2>Proposed flow: your board, with a preview first</h2>
+  <pre class="mermaid">
+flowchart TD
+  A[Brief and references] --> B[3 thumbnails, Claude SVG, 1-3 min]
+  B --> C{Designer picks one}
+  C --> D[Colour comp in Illustrator, one batch]
+  D --> E{Gate 1: approve the look}
+  E -->|changes| D
+  E --> F[Colour, shading, effects, grade]
+  F --> G{Gate 2: feedback on colour}
+  G -->|changes| F
+  G --> H[Sketch and line art, all parts in one pass]
+  H --> I{Gate 3: feedback on line art}
+  I -->|changes| H
+  I --> J[Structure check: groups, no compound paths]
+  J --> K{Gate 4: final approval}
+  K --> L[Export PSD, AI, EPS, PNG]
+  </pre>
+  <ol class="steps">
+    <li><span class="n">1</span><div><b>Read the brief.</b> Claude reads the brief and looks at the reference image. Claude can see images. It writes the style contract using the chosen style skill (<code>2d-pfp</code>, <code>universal-chibi-artwork-skill</code>, <code>universal-anime-artwork-skill</code>, <code>vtuber-master</code> and so on).</div></li>
+    <li><span class="n">2</span><div><b>Three thumbnails.</b> Claude draws three small composition options as SVG, shown straight in the dashboard: pose, framing and colour mood. They're rough, but they show the idea in a minute or two each.</div></li>
+    <li class="gate"><span class="n">G1</span><div><b>Colour comp, then approve the look.</b> Claude turns the chosen thumbnail into a drawing spec, and <code>ai_draw.py</code> builds it in Illustrator in one batch: flat colours, one light direction, the main shadows, title placement. This is the preview of the final result. The designer approves it or pins notes on it.</div></li>
+    <li><span class="n">3</span><div><b>Colour pass.</b> Fills, texture, shadows and highlights, effects and grading as one pass, starting from the approved comp file.</div></li>
+    <li class="gate"><span class="n">G2</span><div><b>Feedback on the coloured version</b> (from your board).</div></li>
+    <li><span class="n">4</span><div><b>Sketch and line art, all parts in one pass.</b> Construction and tapered line art go part by part on top of the approved colour, with a single checkpoint and a single check for the whole pass.</div></li>
+    <li class="gate"><span class="n">G3</span><div><b>Feedback on sketch and line art</b> (from your board). Anatomy, pose and proportion are confirmed before the structure check.</div></li>
+    <li><span class="n">5</span><div><b>Structure check and export.</b> Background and character groups, one group per main part, no compound paths, named layers. Then export PSD, AI, <b>EPS</b> and PNG.</div></li>
+    <li class="gate"><span class="n">G4</span><div><b>Final approval and delivery.</b></div></li>
+  </ol>
+  <p class="muted">The automatic checker stays, but runs once per pass, not once per stage of every part. It gets at most 2 automatic corrections, then hands over to the designer. Industry contracts usually allow about 2 sketch revisions and 1 colour revision, so the dashboard can show "Revision 1 of 2" at each gate.</p>
+</section>
+
+<section>
+  <h2>Ways to make the early preview</h2>
+  <p>Claude on a subscription cannot paint a raster image the way an image generator does. It can draw by writing shapes, either as SVG in the dashboard or as paths in Illustrator. Claude's SVG work is strongest on flat, graphic styles and weaker on busy scenes. Your house styles are vector, which suits it.</p>
+  <div class="tbl"><table>
+    <tr><th>Option</th><th>Extra cost</th><th>Speed</th><th>Looks like the final?</th><th>Fits your rules?</th></tr>
+    <tr><td><b>Claude SVG thumbnails</b> in the dashboard</td><td>None (subscription)</td><td>About 1–3 min each</td><td>Rough: layout and colour mood</td><td>Yes</td></tr>
+    <tr><td><b>Claude colour comp in Illustrator</b> (<code>ai_draw.py</code>)</td><td>None (subscription)</td><td>Minutes (one batch)</td><td>Close: real shapes and palette, simple shading</td><td>Yes. Native paths, so production can continue on the same file</td></tr>
+    <tr><td>OpenAI image concept (the app's current option)</td><td>Paid per image</td><td>About 1 min</td><td>Polished, but an AI look</td><td>Reference only; its pixels can't be used</td></tr>
+    <tr><td>Adobe Firefly</td><td>Included in some Creative Cloud plans (Creative Cloud Pro lists 4,000 premium credits a month plus unlimited standard features)</td><td>About 1 min</td><td>Polished, but an AI look</td><td>Reference only. Check which plan you have</td></tr>
+    <tr><td>Higgsfield and other image services</td><td>Paid credits</td><td>About 1 min</td><td>Polished</td><td>Reference only</td></tr>
+  </table></div>
+  <p class="note"><b>Rule change needed.</b> The master skill says production starts in a <i>blank</i> document, so the concept can't be reused. That rule exists to keep AI-generated pixels out of production. A Claude colour comp is made of native Illustrator paths that the agent drew, so continuing on it doesn't break the intent. Reusing it saves the most time of anything here. It needs your approval because it changes <code>universal-artwork-production-agent</code>.</p>
+</section>
+
+<section>
+  <h2>Running on your Claude subscription only</h2>
+  <ul>
+    <li><b>Already true:</b> the app runs Claude Code on this computer and uses its Claude login first. It removes <code>ANTHROPIC_API_KEY</code> from each agent's environment, so a stray key can't silently switch billing to the API.</li>
+    <li><b>Costs money today:</b> the OpenAI concept step. Replacing it with the Claude preview above removes the cost.</li>
+    <li><b>Can cost money:</b> if <code>LUMORA_ANTHROPIC_API_KEY</code> is set, the app falls back to the paid API when the subscription hits its limit. Suggest switching that off by default and showing "Usage limit reached, resumes at …" instead.</li>
+    <li><b>Backup accounts:</b> the app can switch between several subscriptions (<code>LUMORA_CLAUDE_TOKEN_2…</code>) when one runs out. Anthropic's limits assume ordinary individual use, so using extra accounts to get around limits is risky for your accounts. Suggest removing it.</li>
+    <li><b>Other designers:</b> Anthropic does not let one person's claude.ai login power a tool for other people. That's fine for you on your own PC. If other designers use the dashboard, each needs their own Claude login, or the studio needs API billing.</li>
+    <li><b>Limits:</b> Max 5x has a rolling 5-hour window and a weekly limit, and the exact amounts aren't published. Check them with <code>/usage</code> in Claude Code. The proposed flow uses far fewer checker runs, so jobs fit the limits better.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Making feedback easy for designers</h2>
+  <ul>
+    <li><b>Pin notes on the picture.</b> The designer clicks a spot on the comp ("ear too big") and the note is saved with its position. The agent fixes only that area.</li>
+    <li><b>Quick-change chips</b> for common requests: bigger eyes, brighter, simpler background, thicker outline, warmer light.</li>
+    <li><b>Before/after slider</b> between versions at each gate.</li>
+    <li><b>One decision per round.</b> Each gate ends with Approve or Request changes, plus the list of notes, so nobody has to read a long thread to find the decision.</li>
+    <li><b>A revision counter</b> per gate (for example 2 at sketch, 1 at colour) so scope stays clear with the client.</li>
+    <li><b>A time stamp on each step</b>, so you can see what is slow and measure whether a change helped.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>More ideas for speed</h2>
+  <ul>
+    <li><b>Draw parts in parallel.</b> The <code>craft-parallel</code> connector on this PC opens one drawing engine per part. Background and character could be drawn at the same time once the comp is approved.</li>
+    <li><b>Kits per style.</b> Save approved eyes, hands, hair and outline settings per style as specs. The next job starts from them instead of from nothing.</li>
+    <li><b>Reuse earlier work.</b> A returning client's previous files can be the starting point for a new pose or emote.</li>
+    <li><b>Queue overnight.</b> Approved jobs can run while the studio is closed, within the subscription's 5-hour windows.</li>
+    <li><b>Export EPS automatically</b> from Illustrator next to the AI file, using the documented save options.</li>
+    <li><b>Free up space on C:</b> before real jobs. It had 0.13 GB free on 24 Nov, and Photoshop and Illustrator need scratch space there.</li>
+  </ul>
+</section>
+
+<section id="feedback">
+  <h2>Decisions and feedback</h2>
+  <p>Pick one option for each decision and add a note if you like. At the end, say what you would change. Your answers are saved to this page, and everyone who can open it sees them under <a href="#answers">Answers so far</a>. You can come back and change yours at any time.</p>
+  <form id="fb" class="fb" novalidate>
+    <div id="fb-fields" class="fb"></div>
+    <fieldset>
+      <legend>What should be built first? (pick any)</legend>
+      <div class="opts" id="prio"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Your point of view: what would you change in the proposed flow?</legend>
+      <textarea id="pov" class="big" maxlength="3000" placeholder="For example: keep the OpenAI concept for big clients, or add a client approval after the colour comp."></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Other ideas to make the designers' work easier</legend>
+      <textarea id="ideas" class="big" maxlength="3000" placeholder="Anything this review missed."></textarea>
+    </fieldset>
+    <div class="actions">
+      <button type="submit" class="btn" id="save" disabled>Save my answers</button>
+      <span id="fb-status" class="muted" role="status">Connecting…</span>
+    </div>
+  </form>
+</section>
+
+<section id="answers">
+  <h2>Answers so far</h2>
+  <div id="tally" class="tally"></div>
+  <div id="answers-list" class="answers"><p class="muted">No answers yet. Each saved answer appears here, with the name of the person who gave it.</p></div>
+</section>
+
+<section>
+  <h2>What this is based on</h2>
+  <ul class="src">
+    <li>Your board "AI-Integrated Design Workflow – Quixotic Creatives", read from your screenshot.</li>
+    <li>The repo: <code>skill/universal-artwork-production-agent/SKILL.md</code>, and in <code>studio-frontend</code>, <code>server/orchestrator.ts</code>, <code>server/agents.ts</code>, <code>server/accounts.ts</code>, <code>server/openai.ts</code> and <code>src/state/production.ts</code>.</li>
+    <li>Claude Code docs: <a href="https://code.claude.com/docs/en/authentication.md">authentication</a>, <a href="https://code.claude.com/docs/en/legal-and-compliance">legal and compliance</a>, <a href="https://code.claude.com/docs/en/agent-sdk/overview.md">Agent SDK overview</a>, <a href="https://code.claude.com/docs/en/costs">costs</a>.</li>
+    <li>Commission workflow: <a href="https://creativebloq.com/how-to/working-on-a-commission">Creative Bloq</a>, <a href="https://www.linearity.io/blog/how-to-commissioned-illustrations/">Linearity</a>, <a href="https://openlab.citytech.cuny.edu/woolley-comd2313sp2018/files/2018/02/Illustration-Workflow-Handout.pdf">CUNY illustration workflow handout</a>.</li>
+    <li>Firefly credits: <a href="https://helpx.adobe.com/account/individual/subscriptions-and-plans/plan-types-and-eligibility/changes-to-individual-plan.html">Adobe help</a>. Claude SVG quality: <a href="https://simonwillison.net/2025/Nov/25/llm-svg-generation-benchmark/">Simon Willison's SVG benchmark</a>, <a href="https://www.analyticsvidhya.com/blog/2026/06/claude-image-generation/">Analytics Vidhya</a>.</li>
+    <li>Illustrator scripting: <a href="https://medium.com/@gontis/extendscript-performance-tips-9b5315697e9f">ExtendScript performance tips</a>, <a href="https://github.com/docsforadobe/illustrator-scripting-guide/blob/master/docs/jsobjref/EPSSaveOptions.rst">EPSSaveOptions reference</a>. Feedback tools: <a href="https://filestage.io/blog/design-annotation-software/">Filestage</a>, <a href="https://www.ziflow.com/blog/annotation-tools">Ziflow</a>.</li>
+  </ul>
+  <p class="muted">The times above are rough estimates, not measurements. No real job has been timed with the new flow yet.</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var DECISIONS = [
+    { id: 'preview', q: '1. What should the first preview be?', opts: ['3 thumbnails, then a colour comp (recommended)', 'Colour comp only', 'Paid AI concept image', 'Something else (see note)'] },
+    { id: 'reuse', q: '2. Can production continue on the approved comp file instead of a blank document?', opts: ['Yes, continue on the comp', 'No, start production from a blank document', 'Discuss first'] },
+    { id: 'openai', q: '3. What should happen to the OpenAI concept step?', opts: ['Remove it', 'Keep it as an optional paid button', 'Keep it as it is'] },
+    { id: 'billing', q: '4. API-key fallback and backup-account switching?', opts: ['Turn both off', 'Keep only the API-key fallback', 'Keep both'] },
+    { id: 'users', q: '5. Who will send jobs from the dashboard?', opts: ['Only the owner on their own PC', 'Several designers, each with their own Claude login', 'Several designers, on studio API billing'] },
+    { id: 'revisions', q: '6. How many revision rounds at each gate?', opts: ['2 at line art, 1 at colour', '1 at line art, 1 at colour', '3 at line art, 2 at colour', 'No limit'] },
+    { id: 'clientstops', q: '7. When does the client see the sketch, line art and colour?', opts: ['All three together at the end', 'A client approval after each one', 'After the sketch and after the colour only'] },
+    { id: 'rulesowner', q: '8. Who may change rules.md?', opts: ['One art lead', 'Any designer proposes, the art lead approves', 'Art lead, plus a rules file per client'] },
+    { id: 'painterly', q: '9. Preview for painterly or very busy briefs?', opts: ['Claude SVG preview anyway', 'Allow a paid image concept as reference', 'A designer sketches the preview by hand'] }
+  ];
+  var PRIORITIES = ['Early preview', 'Designer feedback rounds', 'Click-to-comment notes', 'EPS export and structure check', 'Faster drawing (parallel parts, style kits)', 'Usage-limit protection', 'Client portal / share link', 'File check: no clipping or compound paths', 'Pause for approval after sketch and line art'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  var status = $('fb-status'), save = $('save');
+
+  // Build the form fields (visible at once, before any data loads).
+  DECISIONS.forEach(function (d) {
+    var fs = el('fieldset'); fs.appendChild(el('legend', d.q));
+    var opts = el('div', null, 'opts');
+    d.opts.forEach(function (o, i) {
+      var lab = el('label'), inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'd-' + d.id; inp.id = 'd-' + d.id + '-' + i; inp.value = String(i);
+      lab.htmlFor = inp.id; lab.appendChild(inp); lab.appendChild(document.createTextNode(o)); opts.appendChild(lab);
+    });
+    fs.appendChild(opts);
+    var note = document.createElement('textarea'); note.id = 'n-' + d.id; note.maxLength = 1000; note.placeholder = 'Why, or anything to add (optional)';
+    note.setAttribute('aria-label', 'Note for decision ' + d.q);
+    fs.appendChild(note); $('fb-fields').appendChild(fs);
+  });
+  PRIORITIES.forEach(function (p, i) {
+    var lab = el('label'), inp = document.createElement('input');
+    inp.type = 'checkbox'; inp.id = 'p-' + i; inp.value = String(i);
+    lab.htmlFor = inp.id; lab.appendChild(inp); lab.appendChild(document.createTextNode(p)); $('prio').appendChild(lab);
+  });
+
+  var clip = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+  var idx = function (v, len) { return Number.isInteger(v) && v >= 0 && v < len ? v : null; };
+
+  function collect() {
+    var choices = {}, notes = {};
+    DECISIONS.forEach(function (d) {
+      var c = document.querySelector('input[name="d-' + d.id + '"]:checked');
+      choices[d.id] = c ? Number(c.value) : null;
+      notes[d.id] = clip($('n-' + d.id).value.trim(), 1000);
+    });
+    var priorities = PRIORITIES.map(function (_, i) { return $('p-' + i).checked ? i : -1; }).filter(function (i) { return i >= 0; });
+    return { choices: choices, notes: notes, priorities: priorities, pov: clip($('pov').value.trim(), 3000), ideas: clip($('ideas').value.trim(), 3000), updatedAt: new Date().toISOString() };
+  }
+
+  function fill(data) {
+    if (!data) return;
+    var ch = data.choices || {}, nt = data.notes || {};
+    DECISIONS.forEach(function (d) {
+      var i = idx(ch[d.id], d.opts.length);
+      if (i !== null) $('d-' + d.id + '-' + i).checked = true;
+      $('n-' + d.id).value = clip(nt[d.id], 1000);
+    });
+    (Array.isArray(data.priorities) ? data.priorities : []).forEach(function (p) { if (idx(p, PRIORITIES.length) !== null) $('p-' + p).checked = true; });
+    $('pov').value = clip(data.pov, 3000); $('ideas').value = clip(data.ideas, 3000);
+  }
+
+  function when(iso) {
+    var t = Date.parse(iso); if (isNaN(t)) return '';
+    return new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function render(docs, user) {
+    var list = $('answers-list'), tally = $('tally');
+    list.replaceChildren(); tally.replaceChildren();
+    if (!docs.length) { list.appendChild(el('p', 'No answers yet. Each saved answer appears here, with the name of the person who gave it.', 'muted')); return; }
+    var names = {};
+    try { names = (user && await user.profiles(docs.map(function (d) { return d.id; }))) || {}; } catch (e) { names = {}; }
+    // Tally: the most picked option per decision.
+    var tl = el('ul');
+    DECISIONS.forEach(function (d) {
+      var counts = d.opts.map(function () { return 0; });
+      docs.forEach(function (doc) { var i = idx(((doc.data() || {}).choices || {})[d.id], d.opts.length); if (i !== null) counts[i]++; });
+      var parts = d.opts.map(function (o, i) { return counts[i] ? o + ': ' + counts[i] : null; }).filter(Boolean);
+      var li = el('li'); li.appendChild(el('b', d.q.replace(/^\d+\.\s*/, '') + ' ')); li.appendChild(document.createTextNode(parts.length ? parts.join(' · ') : 'no picks yet')); tl.appendChild(li);
+    });
+    tally.appendChild(tl);
+    docs.slice().sort(function (a, b) { return String((b.data() || {}).updatedAt || '').localeCompare(String((a.data() || {}).updatedAt || '')); }).forEach(function (doc) {
+      var data = doc.data() || {}, ch = data.choices || {}, nt = data.notes || {};
+      var card = el('article', null, 'card');
+      var who = (names[doc.id] && names[doc.id].name) || 'Someone';
+      card.appendChild(el('h3', who + (names[doc.id] && names[doc.id].isMe ? ' (you)' : '')));
+      card.appendChild(el('span', 'Saved ' + when(data.updatedAt), 'muted'));
+      var dl = el('dl');
+      var row = function (k, v) { if (!v) return; dl.appendChild(el('dt', k)); dl.appendChild(el('dd', v)); };
+      DECISIONS.forEach(function (d) {
+        var i = idx(ch[d.id], d.opts.length), note = clip(nt[d.id], 1000);
+        row(d.q.replace(/^\d+\.\s*/, ''), (i !== null ? d.opts[i] : (note ? '(no pick)' : '')) + (note ? '\n“' + note + '”' : ''));
+      });
+      var pr = (Array.isArray(data.priorities) ? data.priorities : []).filter(function (p) { return idx(p, PRIORITIES.length) !== null; }).map(function (p) { return PRIORITIES[p]; });
+      row('Build first', pr.join(', '));
+      row('Point of view', clip(data.pov, 3000));
+      row('Other ideas', clip(data.ideas, 3000));
+      card.appendChild(dl); list.appendChild(card);
+    });
+  }
+
+  async function start() {
+    if (!window.claude || !window.claude.use) { status.textContent = 'Open this page on claude.ai and sign in to save answers.'; return; }
+    var timer = setTimeout(function () { status.textContent = 'Saving is not available right now. Reload the page to try again.'; }, 10000);
+    var db = await window.claude.use('db'), user = await window.claude.use('user');
+    var uid = user ? await user.id() : null;
+    if (!db || !uid) { clearTimeout(timer); status.textContent = 'Sign in to claude.ai to save answers. You can still read everything.'; return; }
+    var mine = db.collection('responses').doc(uid);
+    try { var snap = await mine.get(); if (snap.exists) fill(snap.data()); } catch (e) { /* no answer yet */ }
+    db.collection('responses').onSnapshot(function (qs) { clearTimeout(timer); render(qs.docs, user); }, function () { clearTimeout(timer); status.textContent = 'Could not load the answers. Reload the page to try again.'; });
+    save.disabled = false; status.textContent = 'Your answers are saved under your name.';
+    $('fb').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); save.disabled = true; status.textContent = 'Saving…';
+      try { await mine.set(collect()); status.textContent = 'Saved. Everyone with access can see your answers below.'; }
+      catch (e) { status.textContent = (e && e.code === 'not_granted') ? 'You can view this page but not save. Ask the owner for access that lets you take part.' : 'Could not save. Try again in a moment.'; }
+      save.disabled = false;
+    });
+  }
+  start();
+})();
+</script>
